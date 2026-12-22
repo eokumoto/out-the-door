@@ -1,57 +1,48 @@
 import { person, line, INK, S } from '../art/people.js';
-import { box, bubble, button, flat, text, YELLOW } from '../art/kit.js';
-import { clamp } from '../rules.js';
+import { box, button, flat } from '../art/kit.js';
 import { scene, say, svgPoint } from '../ui.js';
 import { play } from '../sound.js';
 
-const SECONDS = 10, COMFY = 0.15, BAR = { x: 960, w: 540, y: 560 };
-const SUDS = [[300, 190, 62], [390, 130, 74], [490, 150, 66], [560, 220, 52], [250, 290, 44], [590, 320, 42], [330, 560, 54], [500, 600, 60], [410, 680, 50]];
+// Blobs of soap all over you: [x, y, size]
+const SUDS = [[640, 200, 74], [735, 125, 80], [850, 130, 84], [955, 205, 72], [590, 300, 52], [1010, 320, 54], [690, 420, 50], [905, 430, 52], [800, 505, 58],
+  [600, 610, 76], [720, 640, 88], [860, 640, 90], [985, 610, 74], [530, 730, 62], [1065, 725, 62], [790, 740, 72]];
+const REACH = 95;
 
-/** Keep the water warm while the soap rinses off. It only rinses while the water is bearable. */
+/** You're covered in soap. Move the shower head over it until it's all rinsed off. */
 export async function shower(m, game) {
-  let knob = 0.5, off = 0.3, to = 0.3, change = 2, clean = m.shower * SECONDS, feel = '', dragging = false, drops = 0;
-  const look = () => person({ ...game.look(), top: 'tank', bedhead: false, mood: feel === 'ok' ? 'calm' : 'stressed' });
+  const soap = SUDS.map((_, i) => (i < Math.round(m.shower * SUDS.length) ? 0 : 1));
+  let at = [1250, 230], falling = 0, sound = 0, popped = 0;
   const art = () => `${flat(0, 0, 1600, 900, 'var(--tile)')}${Array.from({ length: 14 }, (_, i) => line(`M${i * 120} 0 V900`, 'var(--tileB)', 5)).join('')}${Array.from({ length: 8 }, (_, i) => line(`M0 ${i * 120} H1600`, 'var(--tileB)', 5)).join('')}
-    ${line('M60 0 V70 H380', '#cfd3e6', 26)}${box(300, 62, 250, 40, '#cfd3e6', 20)}
-    <svg id="me" x="150" y="130" width="540" height="810" viewBox="72 0 256 384">${look()}</svg><g id="water"></g>
-    <g id="suds">${SUDS.map(([x, y, r]) => `<circle cx="${x}" cy="${y + 60}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="6"/>`).join('')}</g>
-    ${box(-20, 780, 860, 160, '#fff', 40)}<g id="feel"></g>
-    ${text('Cold', BAR.x, BAR.y - 40, 36, { anchor: 'start' })}${text('Hot', BAR.x + BAR.w, BAR.y - 40, 36, { anchor: 'end' })}
-    <linearGradient id="heat"><stop offset=".12" stop-color="#4aa8ff"/><stop offset=".36" stop-color="#7be0a8"/><stop offset=".64" stop-color="#7be0a8"/><stop offset=".88" stop-color="#f0322b"/></linearGradient>
-    <rect x="${BAR.x}" y="${BAR.y}" width="${BAR.w}" height="56" rx="28" fill="url(#heat)" ${S}/><g id="needle">${line(`M0 ${BAR.y - 20} V${BAR.y + 76}`, INK, 20)}${line(`M0 ${BAR.y - 16} V${BAR.y + 72}`, '#fff', 8)}</g>
-    ${line(`M${BAR.x} 700 H${BAR.x + BAR.w}`, INK, 12)}<g id="knob"><circle cy="700" r="50" fill="${YELLOW}" ${S}/>${line('M-18 700 h36 M-18 700 l10 -10 M-18 700 l10 10 M18 700 l-10 -10 M18 700 l-10 10', INK, 7)}</g>
+    <svg x="500" y="70" width="600" height="900" viewBox="72 0 256 384">${person({ ...game.look(), top: 'tank', bedhead: false, liner: [], blush: 0, lips: false, mood: 'sleepy' })}</svg>
+    ${SUDS.map(([x, y, r], i) => `<g class="soap" data-i="${i}" transform="translate(${x} ${y}) scale(${soap[i]})">${[[0, 0, 1], [-0.7, 0.35, 0.6], [0.7, 0.3, 0.62], [0.15, -0.6, 0.6]].map(([a, b, k]) => `<circle cx="${a * r}" cy="${b * r}" r="${r * k}" fill="#fff" stroke="${INK}" stroke-width="6"/>`).join('')}<circle r="${r * 0.92}" fill="#fff"/><path d="M${-r * 0.45} ${-r * 0.2} q${r * 0.1} ${-r * 0.35} ${r * 0.45} ${-r * 0.35}" fill="none" stroke="#a9dcf7" stroke-width="9" stroke-linecap="round"/></g>`).join('')}
+    ${box(-20, 800, 1640, 160, '#fff', 40)}
+    <g id="head" pointer-events="none"><g id="water"></g><path d="M0 -30 Q120 -150 60 -620" fill="none" stroke="${INK}" stroke-width="30"/><path d="M0 -30 Q120 -150 60 -620" fill="none" stroke="#cfd3e6" stroke-width="16"/><path d="M-82 0 Q-74 -62 0 -62 Q74 -62 82 0 Z" fill="#cfd3e6" ${S}/></g>
     <g id="stop">${button(m.shower ? 'Good enough' : 'Skip it', 'done', 1400, 830, 320, { size: 40 })}</g>`;
+  const clean = () => 1 - soap.reduce((a, b) => a + b, 0) / soap.length;
   await scene(art, {
-    label: 'Shower. Drag the tap to keep the water warm.',
+    label: 'Shower. Drag the shower head over the soap to rinse it off.',
     setup(s) {
-      say('Drag the tap. Keep the water warm.', 4);
-      const turn = (e) => { if (dragging) knob = clamp((svgPoint(s.svg, e)[0] - BAR.x) / BAR.w, 0, 1); };
-      s.svg.addEventListener('pointerdown', (e) => { if (svgPoint(s.svg, e)[0] > 860) { dragging = true; turn(e); } });
-      s.svg.addEventListener('pointermove', turn);
-      for (const stop of ['pointerup', 'pointercancel']) s.svg.addEventListener(stop, () => { dragging = false; });
+      say('Rinse off all the soap.', 4);
+      const move = (e) => { const [x, y] = svgPoint(s.svg, e); at = [x, y - 90]; };
+      s.svg.addEventListener('pointermove', move);
+      s.svg.addEventListener('pointerdown', move);
     },
     tick(dt, s) {
       game.time(dt, 'shower');
-      change -= dt;
-      if (change <= 0) { change = 2.2 + Math.random() * 1.6; to = (to > 0 ? -1 : 1) * (0.12 + Math.random() * 0.3); }
-      off += clamp(to - off, -dt * 0.4, dt * 0.4);
-      const warm = clamp(knob + off, 0, 1), now = warm < 0.5 - COMFY ? 'cold' : warm > 0.5 + COMFY ? 'hot' : 'ok';
-      if (now !== feel) {
-        feel = now;
-        s.find('#me').innerHTML = look();
-        s.find('#feel').innerHTML = now === 'ok' ? '' : bubble(now === 'cold' ? 'COLD COLD COLD' : 'HOT HOT HOT', 1080, 250, 500, 50);
-        if (now !== 'ok') play('bad');
-      }
-      if (now === 'ok') clean += dt;
-      drops += dt * 900;
-      s.find('#water').innerHTML = Array.from({ length: 18 }, (_, i) => { const y = 110 + (drops + i * 137) % 640; return line(`M${312 + (i * 53) % 226} ${y} v44`, { cold: '#4aa8ff', ok: '#d9f1ff', hot: '#ff8a80' }[now], 9); }).join('');
-      s.find('#needle').setAttribute('transform', `translate(${BAR.x + 14 + warm * (BAR.w - 28)} 0)`);
-      s.find('#knob').setAttribute('transform', `translate(${BAR.x + knob * BAR.w} 0)`);
-      [...s.find('#suds').children].forEach((c, i) => c.setAttribute('opacity', clamp((i + 1) - (clean / SECONDS) * SUDS.length, 0, 1)));
-      if (clean > 1 && !m.shower) { m.shower = 0.1; s.find('#stop').innerHTML = button('Good enough', 'done', 1400, 830, 320, { size: 40 }); }
-      if (clean >= SECONDS) { play('good'); s.done('clean'); }
+      falling = (falling + dt * 900) % 60;
+      s.find('#head').setAttribute('transform', `translate(${at[0]} ${at[1]})`);
+      s.find('#water').innerHTML = [-54, -27, 0, 27, 54].map((x, i) => [0, 1, 2, 3].map((k) => { const y = 14 + k * 60 + (falling + i * 23) % 60; return line(`M${x * (1 + y / 420)} ${y} l${x * 0.05} 28`, '#4aa8ff', 9); }).join('')).join('');
+      SUDS.forEach(([x, y], i) => {
+        if (soap[i] <= 0 || Math.abs(x - at[0]) > REACH || y < at[1] - 90 || y > at[1] + 270) return;
+        soap[i] = Math.max(0, soap[i] - dt * 1.5);
+        s.svg.querySelector(`.soap[data-i="${i}"]`).setAttribute('transform', `translate(${x} ${y + (1 - soap[i]) * 40}) scale(${soap[i]})`);
+        if (soap[i] === 0) { play('pop'); popped += 1; if (popped === 1) s.find('#stop').innerHTML = button('Good enough', 'done', 1400, 830, 320, { size: 40 }); }
+        sound += dt;
+      });
+      if (sound > 0.12) { sound = 0; play('scrub'); }
+      if (clean() === 1) { play('good'); s.done('clean'); }
     },
   });
-  m.shower = clamp(clean / SECONDS, 0, 1);
-  if (m.shower >= 1) say('A brand new person.');
+  m.shower = clean();
+  if (m.shower === 1) say('A brand new person.');
 }

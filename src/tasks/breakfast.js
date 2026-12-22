@@ -71,5 +71,5 @@ export async function breakfast(m, game) {
   m.ate = sides.includes('burnt') ? 'burnt' : sides.includes('raw') ? 'raw' : 'pancake';
   game.spend('food', 1.5);
   play(m.ate === 'pancake' ? 'good' : 'bad');
-  say({ pancake: 'Golden. Fluffy. Worth it.', raw: 'Gooey in the middle. You ate it anyway.', burnt: 'Mostly charcoal. You ate it anyway.' }[m.ate], 3);
+  say({ pancake: 'Golden and fluffy. You feel wide awake!', raw: 'Gooey in the middle. You ate it anyway.', burnt: 'Mostly charcoal. You ate it anyway.' }[m.ate], 3);
 }

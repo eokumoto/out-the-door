@@ -81,7 +81,7 @@ const STEPS = {
 async function start() {
   applyMe();
   await document.fonts.ready;
-  world = createWorld({ onUse: (id) => world.use?.(id) });
+  world = createWorld({ onUse: (id) => world.use?.(id), onOpen: (id) => world.open?.(id) });
   for (;;) {
     $('home').hidden = true;
     music('home');

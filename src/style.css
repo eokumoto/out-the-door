@@ -66,8 +66,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fill { position: absolute; inset: 0; }
 .fill > svg { display: block; position: absolute; }
 .shade { opacity: .36; transition: opacity .35s; }
+.cupboards { z-index: 2; pointer-events: none; }
+.cupboards rect { fill: #fff; fill-opacity: 0; pointer-events: all; cursor: pointer; }
+.cupboards .reach { stroke: #fff; stroke-width: 6; stroke-dasharray: 16 12; }
+.cupboards .reach:hover { stroke: var(--yellow); fill-opacity: .18; }
+.wiggle { animation: bob .4s infinite alternate ease-in-out; }
 .spots { z-index: 3; pointer-events: none; }
-.doll { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .4s; }
+.doll { pointer-events: none; position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .4s; }
 .doll > svg { position: absolute; width: var(--doll); height: calc(var(--doll) * 2); left: 0; top: 0; overflow: visible; transform-origin: 0 0; transform-origin: 50% 98.2%; }
 .smoke { animation: smoke 1.6s infinite alternate ease-in-out; }
 @keyframes smoke { to { transform: translate(14px, -22px); opacity: .5; } }
@@ -76,12 +81,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mark::after { content: ''; position: absolute; left: 50%; bottom: -.95cqw; width: 1.3cqw; height: 1.3cqw; margin-left: -.8cqw; rotate: 45deg; background: inherit; border: solid var(--ink); border-width: 0 .35cqw .35cqw 0; }
 .mark svg { display: block; position: relative; z-index: 1; }
 .done .mark { background: #7be0a8; animation: none; width: max(20px, 3.8cqw); }
-.small .mark { width: max(17px, 3cqw); padding: .3cqw; border-width: .25cqw; animation: none; }
-.small .mark::after { display: none; }
+.acts small { display: block; font-size: .72em; font-weight: 500; }
+.acts button:has(small) { border-radius: 2cqw; line-height: 1.15; }
 .near { z-index: 2; }
 .near .mark { display: none; }
 @keyframes bob { to { transform: translateY(-.8cqw); } }
-.acts { position: absolute; bottom: -1cqw; left: 0; transform: translateX(-50%); display: none; gap: .8cqw; }
+.acts { position: absolute; bottom: -1cqw; left: 0; transform: translateX(-50%); display: none; flex-wrap: wrap; justify-content: center; width: max-content; gap: .8cqw; }
 .near .acts { display: flex; }
 .acts button { pointer-events: auto; white-space: nowrap; font-size: max(13px, 1.9cqw); padding: .7cqw 1.7cqw; border-radius: 9cqw; border: .35cqw solid var(--ink); background: #fff; box-shadow: 0 .5cqw 0 var(--ink); }
 .acts button:first-child { background: var(--yellow); }
@@ -105,6 +110,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #side { display: grid; gap: .8cqw; justify-items: end; }
 #note { position: absolute; right: 2.2cqw; bottom: 2.2cqw; z-index: 6; display: grid; text-align: left; background: #fff; border: .35cqw solid var(--ink); border-radius: 1.6cqw; padding: .9cqw 1.6cqw; font-size: max(12px, 1.8cqw); animation: shake .18s infinite alternate; }
 .busy #note { bottom: auto; top: 1.8cqw; }
+.chip { background: #fff; border: .35cqw solid var(--ink); border-radius: 9cqw; padding: .4cqw 1.4cqw; font-size: max(11px, 1.6cqw); }
+.chip.ready { background: var(--yellow); }
+.chip.burnt { background: var(--ink); color: #fff; }
+.busy #toast { position: absolute; right: 0; top: 7.6cqw; }
 #note b { color: #2f6fed; }
 @keyframes shake { from { transform: translateX(-.25cqw) rotate(-.6deg); } to { transform: translateX(.25cqw) rotate(.6deg); } }
 #say { position: absolute; left: 50%; bottom: 2cqw; transform: translateX(-50%); z-index: 7; background: var(--ink); color: #fff; border-radius: 9cqw; padding: .9cqw 2.2cqw; font-size: max(12px, 2cqw); width: max-content; max-width: 62cqw; text-align: center; pointer-events: none; }

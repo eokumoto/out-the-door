@@ -25,6 +25,7 @@ async function phone(name, width, height) {
   await tap('[data-do=start] .face'); await page.waitForTimeout(400); await tap('[data-do=skip] .face'); await page.waitForSelector('[data-do=up]');
   let taps = 0; for (const end = Date.now() + 20000; Date.now() < end && await page.locator('[data-do=up]').count();) { await tap('[data-do=up] .face').catch(() => {}); taps += 1; await page.waitForTimeout(2300); }
   check(!await page.locator('[data-do=up]').count() && taps === 3, `getting up on the third tap after a late night (took ${taps})`); await page.waitForTimeout(400); await shot('house');
+  await tap('[data-open=nightstand]'); check(await page.evaluate(() => game.m.looked.includes('nightstand')), 'tapping a drawer open'); await shot('drawer');
   await push(1, 0, (p) => p.x > 690); await tap('.near [data-use=clothes]'); await page.waitForTimeout(400);
   await tap('[data-do=take][data-id=boots] > rect'); check(await page.evaluate(() => game.m.outfit.shoes === 'boots'), 'tapping clothes'); await shot('clothes'); await tap('[data-do=done] .face');
   await push(1, 0, (p) => p.x > 1500); await page.waitForTimeout(100);
@@ -43,6 +44,7 @@ async function phone(name, width, height) {
   check(await page.evaluate(() => (game.m.teeth > 0.3) || document.querySelector('#d3')?.getAttribute('opacity') < 1), 'scrubbing teeth');
   await shot('teeth'); if (await page.locator('.scene').count()) await tap('[data-do=done] .face');
   await push(-1, 0, (p) => p.x < 1040); await push(0, 1, (p) => p.story === 1 && p.stair === null);
+  await push(-1, 0, (p) => p.x < 560); await page.waitForTimeout(700); await shot('breakfast'); await tap('.near [data-use=cook]'); await page.waitForTimeout(400); await shot('toasting'); check(await page.evaluate(() => !document.querySelector('.near [data-use=cook]')), 'starting the toast');
   check((await you()).story === 1, 'taking the stairs with the joystick');
   await push(1, 0, (p) => p.x > 2140); await shot('door');
   await tap('.near [data-use=go]'); await page.waitForTimeout(500);
