@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Out the Door</title>
+<meta name="claude:search" content="Out the Door, a cartoon browser game about getting out of the house on time. Walk a two-story townhome with WASD, get dressed, brush teeth, dig for a matching sock and dodge your phone before 7:40, then see a receipt of where the minutes went and try again after preparing the night before.">
+<meta name="description" content="A game about being late, and the two small choices the night before that fix it.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='3' fill='%23f0322b' stroke='%232a1a38' stroke-width='3'/%3E%3Ccircle cx='21' cy='17' r='2.4' fill='%23ffe04a'/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="stage">
+  <div id="world" hidden></div>
+  <div id="worry"></div>
+  <div id="hud" hidden><div id="left"><div id="clock">7:00</div><ul id="todo" aria-label="To do"></ul></div><div id="side"><div id="stressbox"><span>Stress</span><div id="stress"><i></i></div></div><div id="toast" class="chip" hidden></div></div></div>
+  <button id="note" hidden><b>bzzz</b><span></span></button>
+  <button id="breathe" hidden>Hold to breathe</button>
+  <div id="say" role="status" hidden></div>
+</main>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
+<p id="turn">Bigger if you turn your phone sideways</p>
+<button id="mute">Sound on</button>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
