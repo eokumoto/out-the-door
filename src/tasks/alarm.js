@@ -1,6 +1,6 @@
 import { person, shape, line, INK } from '../art/people.js';
 import { box, flat, big, button, NIGHT, YELLOW } from '../art/kit.js';
-import { MAX_SNOOZES, formatBedtime, SNOOZE_MINUTES, formatTime, spend } from '../rules.js';
+import { MAX_SNOOZES, formatBedtime, formatSleep, sleepFor, SNOOZE_MINUTES, formatTime, spend } from '../rules.js';
 import { scene, wait, say } from '../ui.js';
 import { play } from '../sound.js';
 
@@ -8,7 +8,7 @@ import { play } from '../sound.js';
 export async function alarm(m, game) {
   const far = m.prep.includes('phone');
   let up = 0, goal = 0, ring = 0; // up: how far out of bed you are, from 0 to 1
-  const tired = `You went to bed at ${formatBedtime(m.bed)}.`;
+  const tired = `Bed at ${formatBedtime(m.bed)}. Only ${formatSleep(sleepFor(m.bed, m.alarm))} of sleep.`;
   const art = () => {
     const groggy = m.snoozes * 22;
     return `${flat(0, 0, 1600, 900, NIGHT)}${flat(200, 120, 520, 420, '#fffaf0', 90)}
@@ -22,7 +22,7 @@ export async function alarm(m, game) {
   };
   const result = await scene(art, {
     label: 'Alarm. Snooze or get up.',
-    setup() { say(m.forced ? `${tired}${m.prep.length ? '' : ' You can fix that tonight.'}` : far ? 'The phone is all the way over there.' : 'Snooze, or get up?', 5); },
+    setup() { say(m.forced ? `${tired}${m.prep.length ? '' : ' You can fix that tonight.'}` : m.groggy ? `${tired} Everything feels slow.` : far ? 'The phone is all the way over there. No snoozing.' : 'Snooze, or get up?', 5); },
     tick(dt, s) {
       up += Math.sign(goal - up) * Math.min(Math.abs(goal - up), dt * 1.8);
       ring -= dt;

@@ -1,5 +1,5 @@
 import { INK } from '../art/people.js';
-import { mirrorFace } from '../art/face.js';
+import { CHEEKS, MOUTH, mirrorFace } from '../art/face.js';
 import { button, YELLOW } from '../art/kit.js';
 import { handShake, linerEven } from '../rules.js';
 import { scene, say, svgPoint } from '../ui.js';
@@ -20,18 +20,63 @@ const toLine = (p, a, b) => {
 };
 const poly = (pts) => pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
 
+/** Blush and lipstick are quick, eyeliner is not. Any of it can be skipped. */
+export async function makeup(m, game) {
+  if (await colour(m, game) === 'enough') return;
+  await eyeliner(m, game);
+}
+
+// Rub blush on both cheeks and lipstick on the lips. Blush keeps getting stronger, so know when to stop.
+async function colour(m, game) {
+  const cheeks = [m.blush, m.blush];
+  let lips = m.lips ? 1 : 0, last = null, buzz = 0;
+  const kind = () => { const most = Math.max(...cheeks); return most > 1.5 ? 2 : most > 0.4 ? 1 : 0; };
+  const result = await scene(() => `<svg width="1600" height="900" viewBox="0 150 800 450">${mirrorFace({ blush: cheeks, lips })}
+      <g id="puff" opacity="0" pointer-events="none"><path d="M10 -10 L120 -110 L140 -88 L34 14 Z" fill="#7a3df0" stroke="${INK}" stroke-width="5"/><circle r="28" fill="#ffd1e4" stroke="${INK}" stroke-width="5"/></g>
+      <g id="stick2" opacity="0" pointer-events="none"><path d="M-9 0 L9 -10 V24 H-9 Z" fill="#e0245e" stroke="${INK}" stroke-width="4"/><rect x="-14" y="24" width="28" height="60" rx="4" fill="${YELLOW}" stroke="${INK}" stroke-width="4"/></g></svg>
+    ${button('That’s enough', 'enough', 1050, 830, 330, { size: 40, h: 86 })}${button('Eyeliner', 'next', 1400, 830, 310, { fill: YELLOW, size: 46, h: 86 })}`, {
+    label: 'Makeup. Rub on blush and lipstick.',
+    setup(s) {
+      say('Rub the cheeks and lips. Then eyeliner.', 4);
+      const rub = (e) => {
+        const [px, py] = svgPoint(s.svg, e), x = px / 2, y = py / 2 + 150, mouth = Math.hypot(x - MOUTH[0], (y - MOUTH[1]) * 1.6) < 90;
+        for (const [id, on] of [['#puff', !mouth], ['#stick2', mouth]]) { s.find(id).setAttribute('opacity', on ? 1 : 0); s.find(id).setAttribute('transform', `translate(${x} ${y})`); }
+        const far = last ? Math.min(40, Math.hypot(x - last[0], y - last[1])) : 0;
+        last = [x, y];
+        if (mouth) { lips = Math.min(1, lips + far / 420); s.find('#lips').setAttribute('opacity', lips); }
+        const i = CHEEKS.findIndex(([cx, cy]) => Math.hypot(x - cx, y - cy) < 80);
+        if (i >= 0) {
+          const was = cheeks[i];
+          cheeks[i] = Math.min(2, was + far / 700);
+          const c = s.svg.querySelectorAll('.blush')[i];
+          c.setAttribute('opacity', Math.min(0.95, cheeks[i] * 0.45)); c.setAttribute('r', 40 + cheeks[i] * 16);
+          if (was <= 1.5 && cheeks[i] > 1.5) say('That’s a lot of blush.', 2);
+        }
+        buzz += mouth || i >= 0 ? far : 0;
+        if (buzz > 90) { buzz = 0; play('scrub'); }
+      };
+      s.svg.addEventListener('pointermove', rub);
+      s.svg.addEventListener('pointerdown', (e) => { last = null; rub(e); });
+    },
+    tick(dt) { game.time(dt, 'liner'); },
+  });
+  m.blush = kind();
+  m.lips = lips > 0.5;
+  return result;
+}
+
 /** Trace a wing on each side. A tired hand shakes a little. Then leave it, even it up, or wipe it off. */
-export async function eyeliner(m, game) {
+async function eyeliner(m, game) {
   const strokes = [[], []], err = [null, null], width = [13, 13];
   let side = 0, pen = null, target = null, t = 0;
   const guide = () => (side ? PATH : PATH.map(mirror));
   const finished = () => err[0] !== null && err[1] !== null;
-  const art = () => `<svg width="1600" height="900" viewBox="0 70 800 450" id="face">${mirrorFace('', '')}
+  const art = () => `<svg width="1600" height="900" viewBox="0 70 800 450" id="face">${mirrorFace({ blush: [m.blush, m.blush], lips: m.lips ? 1 : 0 })}
       ${finished() ? '' : `<polyline points="${poly(guide())}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13"/><circle class="pulse" cx="${guide()[0][0]}" cy="${guide()[0][1]}" r="13" fill="${YELLOW}" stroke="${INK}" stroke-width="4"/>`}
       ${strokes.map((s, i) => `<polyline id="s${i}" points="${poly(s)}" fill="none" stroke="${INK}" stroke-width="${width[i]}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
       <g id="pen" opacity="0"><path d="M0 0 L16 -10 L150 60 L132 90 L8 14 Z" fill="${INK}"/><path d="M60 14 L150 60 L132 90 L44 40 Z" fill="#7a3df0" stroke="${INK}" stroke-width="4"/></g></svg>
     ${finished() ? (linerEven(m) ? button('Looks good', 'done', 800, 810, 340, { fill: YELLOW }) : button('Even it up', 'even', 440, 810, 340, { fill: YELLOW }) + button('Leave it', 'done', 1180, 810, 300))
-      + (linerEven(m) ? button('Wipe it off', 'wipe', 1210, 810, 320) : button('Wipe it off', 'wipe', 820, 810, 340)) : button('Never mind', 'wipe', 1400, 820, 310, { size: 40 })}`;
+      + (linerEven(m) ? button('Wipe it off', 'wipe', 1210, 810, 320) : button('Wipe it off', 'wipe', 820, 810, 340)) : button('No eyeliner', 'none', 1400, 820, 310, { size: 40 }) + (err.some((e) => e !== null) ? button('Wipe it off', 'wipe', 1070, 820, 290, { size: 40 }) : '')}`;
 
   const judge = () => {
     const g = guide(), s = strokes[side];
@@ -80,6 +125,15 @@ export async function eyeliner(m, game) {
       s.find(`#s${pen}`).setAttribute('points', poly(strokes[pen]));
     },
     on: {
+      // Clears the drawing and lets you start over.
+      wipe(_, s) {
+        for (const i of [0, 1]) { strokes[i] = []; err[i] = null; width[i] = 13; }
+        m.liner = ['none', 'none'];
+        side = 0; target = null;
+        play('toss');
+        say('All clean. Start over.', 2);
+        s.draw();
+      },
       even(_, s) {
         // Redo whichever side is worse, a little thicker each time. Everyone knows how this goes.
         side = err[0] > err[1] ? 0 : 1;
@@ -90,5 +144,5 @@ export async function eyeliner(m, game) {
       },
     },
   });
-  if (result === 'wipe') { if (err[0] !== null || err[1] !== null) game.spend('liner', 1); m.liner = ['none', 'none']; }
+  if (result === 'none') m.liner = ['none', 'none'];
 }

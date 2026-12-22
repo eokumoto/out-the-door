@@ -66,7 +66,7 @@ export function createWorld({ onUse }) {
     const end = player.story ? STAIRS.bottom.x : STAIRS.top.x;
     if (player.stair !== null) {
       const m = dy || dx; // on the stairs, right is down and left is up
-      player.stair += (m * SPEED * dt) / RUN;
+      player.stair += (m * SPEED * world.pace * dt) / RUN;
       if (m) player.face = m;
       if (player.stair <= 0 || player.stair >= 1) {
         player.story = player.stair >= 1 ? 1 : 0;
@@ -77,7 +77,7 @@ export function createWorld({ onUse }) {
       player.stair = player.story ? 0.999 : 0.001;
     } else {
       const wasOutside = player.x < BATHROOM_DOOR;
-      player.x = Math.min(HOUSE_W - 50, Math.max(50, player.x + dx * SPEED * dt));
+      player.x = Math.min(HOUSE_W - 50, Math.max(50, player.x + dx * SPEED * world.pace * dt));
       if (blockBathroom && player.story === 0 && wasOutside) player.x = Math.min(player.x, BATHROOM_DOOR - 42);
       if (dx) player.face = dx;
     }
@@ -107,6 +107,7 @@ export function createWorld({ onUse }) {
 
   const world = {
     player, you, doll, held, resize,
+    pace: 1, // walking speed, 1 when you're awake
     get room() { return roomAt(where().x, where().y).id; },
     get near() { return near; },
     get frozen() { return frozen; },
@@ -121,7 +122,7 @@ export function createWorld({ onUse }) {
       near = null;
       hotspots = list.map((s) => {
         const el = document.createElement('div');
-        el.className = `spot${s.done ? ' done' : ''}${s.id === wasNear ? ' near' : ''}`;
+        el.className = `spot${s.done ? ' done' : ''}${s.small ? ' small' : ''}${s.id === wasNear ? ' near' : ''}`;
         el.innerHTML = `<i class="mark">${s.done ? ICONS.done : ICONS[s.icon]}</i><div class="acts">${s.actions.map(([id, label]) => `<button data-use="${id}"></button>`).join('')}</div>`;
         [...el.querySelectorAll('button')].forEach((b, i) => { b.textContent = s.actions[i][1]; });
         spots.append(el);

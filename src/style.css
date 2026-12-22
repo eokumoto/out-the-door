@@ -76,6 +76,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mark::after { content: ''; position: absolute; left: 50%; bottom: -.95cqw; width: 1.3cqw; height: 1.3cqw; margin-left: -.8cqw; rotate: 45deg; background: inherit; border: solid var(--ink); border-width: 0 .35cqw .35cqw 0; }
 .mark svg { display: block; position: relative; z-index: 1; }
 .done .mark { background: #7be0a8; animation: none; width: max(20px, 3.8cqw); }
+.small .mark { width: max(17px, 3cqw); padding: .3cqw; border-width: .25cqw; animation: none; }
+.small .mark::after { display: none; }
 .near { z-index: 2; }
 .near .mark { display: none; }
 @keyframes bob { to { transform: translateY(-.8cqw); } }
@@ -98,14 +100,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #todo li.half::before { background: linear-gradient(90deg, #ffb347 50%, #fff 50%); }
 /* While you're busy with something, only the clock stays on screen */
 .busy #todo { display: none !important; }
-.busy #side { position: absolute; right: 0; top: 7.6cqw; }
 .busy #say { bottom: auto; top: 12.2cqw; }
 #clock.late { background: #d4211b; color: #fff; }
 #side { display: grid; gap: .8cqw; justify-items: end; }
-.chip { background: #fff; border: .35cqw solid var(--ink); border-radius: 9cqw; padding: .4cqw 1.4cqw; font-size: max(11px, 1.6cqw); }
-.chip.ready { background: var(--yellow); }
-.chip.burnt { background: var(--ink); color: #fff; }
 #note { position: absolute; right: 2.2cqw; bottom: 2.2cqw; z-index: 6; display: grid; text-align: left; background: #fff; border: .35cqw solid var(--ink); border-radius: 1.6cqw; padding: .9cqw 1.6cqw; font-size: max(12px, 1.8cqw); animation: shake .18s infinite alternate; }
+.busy #note { bottom: auto; top: 1.8cqw; }
 #note b { color: #2f6fed; }
 @keyframes shake { from { transform: translateX(-.25cqw) rotate(-.6deg); } to { transform: translateX(.25cqw) rotate(.6deg); } }
 #say { position: absolute; left: 50%; bottom: 2cqw; transform: translateX(-50%); z-index: 7; background: var(--ink); color: #fff; border-radius: 9cqw; padding: .9cqw 2.2cqw; font-size: max(12px, 2cqw); width: max-content; max-width: 62cqw; text-align: center; pointer-events: none; }
@@ -127,7 +126,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @container (max-width: 520px) {
   #todo { font-size: 9px; line-height: 1.35; padding: 3px 7px 4px 5px; }
-  .chip { font-size: 9px; }
 }
 #exit { border: 5px solid var(--ink); border-radius: 26px; background: #fffaf0; color: var(--ink); padding: 22px 28px 24px; text-align: center; max-width: min(420px, 92vw); }
 #exit::backdrop { background: #2a1a38b3; }

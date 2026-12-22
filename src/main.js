@@ -3,9 +3,9 @@ import '@fontsource-variable/figtree';
 import './style.css';
 import { createWorld } from './world.js';
 import { lookOf, playMorning } from './morning.js';
-import { applyMe, endingScene, gallery, home, howTo, lockIn, night, receiptScene, schoolScene } from './screens.js';
+import { applyMe, me, endingScene, gallery, home, howTo, lockIn, night, receiptScene, schoolScene } from './screens.js';
 import { introFilm } from './film.js';
-import { ending, isLate } from './rules.js';
+import { WAKE, ending, isLate } from './rules.js';
 import { $, load, save } from './ui.js';
 import { isMuted, music, toggleMute, unlock } from './sound.js';
 
@@ -19,8 +19,10 @@ addEventListener('keydown', unlock);
 addEventListener('click', unlock); // iPhones only allow sound from a finished tap
 
 // Where you are in the story. Saved as you go, so Home (or closing the tab) never loses your place.
-let story = load('story', null);
-const goTo = (at, more = {}) => { story = { ...story, live: null, ...more, at }; save('story', story); };
+let story = load('story-2', null);
+const goTo = (at, more = {}) => { story = { ...story, live: null, ...more, at }; save('story-2', story); };
+
+const FRESH = { prep: [], alarm: WAKE };
 
 let world;
 const askToExit = () => { world.held.clear(); $('exit-note').hidden = !story; $('exit').showModal(); };
@@ -30,10 +32,12 @@ $('leave').onclick = () => { world.keep?.(); location.reload(); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && !$('home').hidden && !$('exit').open) { e.preventDefault(); askToExit(); } });
 addEventListener('pagehide', () => world?.keep?.());
 
-async function day(index, prep) {
+async function day(index, prep, alarm) {
   const m = await playMorning(world, index, prep, {
+    alarm,
+    makeup: me.makeup,
     saved: story.live,
-    keep(live) { story.live = live; save('story', story); },
+    keep(live) { story.live = live; save('story-2', story); },
     onStart(state) { self.game = { m: state, world }; },
   });
   world.keep = null;
@@ -57,10 +61,10 @@ const STEPS = {
   },
   async night() {
     music('night');
-    goTo('tuesday', { prep: await night() });
+    goTo('tuesday', await night(story.prep, story.alarm));
   },
   async tuesday() {
-    const tuesday = await day(1, story.prep), id = ending(tuesday.m);
+    const tuesday = await day(1, story.prep, story.alarm), id = ending(tuesday.m);
     remember(id);
     goTo('ending', { tuesday, id });
     music('home');
@@ -70,7 +74,7 @@ const STEPS = {
     music('home');
     const { id, monday, tuesday } = story, choice = await endingScene(id, monday.m, tuesday.m, tuesday.look);
     if (choice === 'redo') goTo('night'); // back to Monday night, then Tuesday again
-    if (choice === 'again') goTo('monday');
+    if (choice === 'again') goTo('monday', FRESH);
     if (choice === 'endings') { await gallery([...found]); return 'home'; }
     return undefined;
   },
@@ -87,7 +91,7 @@ async function start() {
     if (choice === 'how') { await howTo(); continue; }
     if (choice === 'endings') { await gallery([...found]); continue; }
     $('home').hidden = false;
-    if (choice === 'start') { await introFilm(); goTo('monday'); }
+    if (choice === 'start') { await introFilm(); goTo('monday', FRESH); }
     while (await STEPS[story.at]() !== 'home');
   }
 }
