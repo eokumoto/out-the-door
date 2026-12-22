@@ -19,19 +19,17 @@ export async function phone(m, game) {
   const art = () => `${flat(0, 0, 1600, 900, 'var(--hall)')}${at(person({ ...game.look(), mood: 'calm' }), 330, 1130, 1.25)}${box(730, 50, 430, 800, INK, 56)}${flat(756, 84, 378, 732, '#fff', 34)}
     <clipPath id="screen"><rect x="756" y="84" width="378" height="732" rx="34"/></clipPath><g clip-path="url(#screen)" class="btn" data-do="scroll" role="button" tabindex="0" aria-label="Scroll"><rect x="756" y="84" width="378" height="732" fill="#fff"/><g id="feed">${feed.map(post).join('')}</g></g>
     <g id="put">${button('Put it down', 'done', 1390, 780, 330, { fill: YELLOW })}</g>`;
-  m.stress -= 5;
   await scene(art, {
     label: 'Your phone',
     setup(s) { s.find('#put').style.visibility = 'hidden'; s.svg.addEventListener('wheel', (e) => { scroll += Math.abs(e.deltaY); }, { passive: true }); },
     tick(dt, s) {
       open += dt;
-      game.spend('phone', dt * 1.8);
+      game.spend('phone', dt * 1.2);
       scroll += dt * 130;
       s.find('#feed').setAttribute('transform', `translate(0 ${-(scroll % (350 * 15))})`);
       if (open > 1.6) s.find('#put').style.visibility = '';
     },
     on: { scroll() { scroll += 350; play('click'); } },
   });
-  say(`That was ${Math.round(open * 1.8)} minutes?!`, 2.5);
-  m.stress += 9;
+  say(`That was ${Math.round(open * 1.2)} minutes?!`, 2.5);
 }

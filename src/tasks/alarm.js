@@ -1,6 +1,6 @@
 import { person, shape, line, INK } from '../art/people.js';
 import { box, flat, big, button, NIGHT, YELLOW } from '../art/kit.js';
-import { MAX_SNOOZES, formatBedtime, SNOOZE_MINUTES, formatTime, snoozeStress, spend } from '../rules.js';
+import { MAX_SNOOZES, formatBedtime, SNOOZE_MINUTES, formatTime, spend } from '../rules.js';
 import { scene, wait, say } from '../ui.js';
 import { play } from '../sound.js';
 
@@ -28,7 +28,6 @@ export async function alarm(m, game) {
       ring -= dt;
       if (ring <= 0) { ring = 1.1; play('alarm'); }
       game.time(dt, 'bed');
-      m.stress += dt * 1.2;
       s.find('#blanket').setAttribute('transform', `translate(0 ${up * 260})`);
       s.find('#head').setAttribute('transform', `translate(0 ${-up * 50})`);
       s.find('#phone').setAttribute('transform', `translate(${ring > 0.6 ? Math.sin(ring * 90) * 7 : 0} 0)`);
@@ -63,7 +62,6 @@ export async function alarm(m, game) {
     s.find('#lids').setAttribute('opacity', '1');
     await wait(700);
     m.snoozes += 1;
-    m.stress += snoozeStress(m.snoozes);
     spend(m, 'snooze', SNOOZE_MINUTES);
     up = goal = 0;
     if (m.snoozes >= MAX_SNOOZES) { m.overslept = true; s.done('overslept'); return; }

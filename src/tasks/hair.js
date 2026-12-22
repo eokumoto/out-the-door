@@ -30,13 +30,13 @@ export async function hair(m, game) {
             if (left[i] <= 0 || Math.hypot(x - kx, y - ky) > 85) return;
             left[i] -= far / 620;
             s.find(`#k${i}`).setAttribute('opacity', Math.max(0, left[i]));
-            if (left[i] <= 0) { play('pop'); m.stress += 0.5; }
+            if (left[i] <= 0) play('pop');
             if (!begun) { begun = true; s.find('#stop').innerHTML = button('Good enough', 'done', 1400, 800, 320, { fill: YELLOW, size: 40 }); }
           });
           if (stage() !== look) { look = stage(); s.find('#head').innerHTML = head(); }
         }
         last = [x, y];
-        if (left.every((k) => k <= 0)) { play('good'); m.stress -= 5; s.done('neat'); }
+        if (left.every((k) => k <= 0)) { play('good'); s.done('neat'); }
       };
       s.svg.addEventListener('pointermove', move);
       s.svg.addEventListener('pointerdown', (e) => { last = null; move(e); });

@@ -48,8 +48,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .smoke { animation: smoke 1.6s infinite alternate ease-in-out; }
 @keyframes smoke { to { transform: translate(14px, -22px); opacity: .5; } }
 .spot { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.mark { position: absolute; width: 2.4cqw; height: 2.4cqw; left: -1.2cqw; top: -1.2cqw; border-radius: 50%; background: var(--yellow); border: .35cqw solid var(--ink); animation: bob .8s infinite alternate ease-in-out; }
-.done .mark { background: #7be0a8; animation: none; opacity: .8; }
+.mark { position: absolute; width: max(26px, 5.6cqw); aspect-ratio: 1; translate: -50% -70%; border-radius: 50%; background: #fff; border: .35cqw solid var(--ink); padding: .5cqw; animation: bob .8s infinite alternate ease-in-out; }
+.mark::after { content: ''; position: absolute; left: 50%; bottom: -.95cqw; width: 1.3cqw; height: 1.3cqw; margin-left: -.8cqw; rotate: 45deg; background: inherit; border: solid var(--ink); border-width: 0 .35cqw .35cqw 0; }
+.mark svg { display: block; position: relative; z-index: 1; }
+.done .mark { background: #7be0a8; animation: none; width: max(20px, 3.8cqw); }
 .near { z-index: 2; }
 .near .mark { display: none; }
 @keyframes bob { to { transform: translateY(-.8cqw); } }
@@ -60,7 +62,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .acts button:active { transform: translateY(.4cqw); box-shadow: none; }
 
 /* On top of the house */
-#worry { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 9cqw 3cqw #d4211b; z-index: 2; }
 #hud { position: absolute; inset: 1.8cqw 2.2cqw auto; display: flex; justify-content: space-between; align-items: flex-start; z-index: 6; pointer-events: none; }
 #clock { font: 400 5cqw/1 'Bagel Fat One', system-ui; background: var(--ink); color: var(--yellow); border-radius: 1.9cqw; padding: .8cqw 1.7cqw; }
 #left { display: grid; gap: 1cqw; justify-items: start; }
@@ -72,22 +73,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #todo small { font-weight: 500; font-size: .85em; }
 #todo li.half::before { background: linear-gradient(90deg, #ffb347 50%, #fff 50%); }
 /* While you're busy with something, only the clock stays on screen */
-.busy #todo, .busy #stressbox, .busy #breathe { display: none !important; }
+.busy #todo { display: none !important; }
 .busy #side { position: absolute; right: 0; top: 7.6cqw; }
 .busy #say { bottom: auto; top: 12.2cqw; }
 #clock.late { background: #d4211b; color: #fff; }
 #side { display: grid; gap: .8cqw; justify-items: end; }
-#stressbox { background: #fff; border: .35cqw solid var(--ink); border-radius: 1.9cqw; padding: .6cqw 1.3cqw 1cqw; width: 25cqw; font-size: max(11px, 1.6cqw); }
-#stress { height: 1.7cqw; margin-top: .3cqw; border: .3cqw solid var(--ink); border-radius: 9cqw; overflow: hidden; background: #ffe9f2; }
-#stress i { display: block; height: 100%; width: 0; background: var(--accent); }
 .chip { background: #fff; border: .35cqw solid var(--ink); border-radius: 9cqw; padding: .4cqw 1.4cqw; font-size: max(11px, 1.6cqw); }
 .chip.ready { background: var(--yellow); }
 .chip.burnt { background: var(--ink); color: #fff; }
-#note { position: absolute; right: 2.2cqw; bottom: 9cqw; z-index: 6; display: grid; text-align: left; background: #fff; border: .35cqw solid var(--ink); border-radius: 1.6cqw; padding: .9cqw 1.6cqw; font-size: max(12px, 1.8cqw); animation: shake .18s infinite alternate; }
+#note { position: absolute; right: 2.2cqw; bottom: 2.2cqw; z-index: 6; display: grid; text-align: left; background: #fff; border: .35cqw solid var(--ink); border-radius: 1.6cqw; padding: .9cqw 1.6cqw; font-size: max(12px, 1.8cqw); animation: shake .18s infinite alternate; }
 #note b { color: #2f6fed; }
 @keyframes shake { from { transform: translateX(-.25cqw) rotate(-.6deg); } to { transform: translateX(.25cqw) rotate(.6deg); } }
-#breathe { position: absolute; right: 2.2cqw; bottom: 2cqw; z-index: 6; background: #bff0df; border: .35cqw solid var(--ink); border-radius: 9cqw; padding: .9cqw 1.9cqw; font-size: max(12px, 1.8cqw); touch-action: none; }
-#breathe.on { background: #7be0a8; transform: scale(1.12); transition: transform 1.6s ease-in-out; }
 #say { position: absolute; left: 50%; bottom: 2cqw; transform: translateX(-50%); z-index: 7; background: var(--ink); color: #fff; border-radius: 9cqw; padding: .9cqw 2.2cqw; font-size: max(12px, 2cqw); width: max-content; max-width: 62cqw; text-align: center; pointer-events: none; }
 #stick { position: fixed; left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 124px; height: 124px; z-index: 8; display: none; place-items: center; border-radius: 50%; background: #fffc; border: 4px solid var(--ink); touch-action: none; }
 #stick i { width: 54px; height: 54px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--ink); }
@@ -95,7 +91,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #turn { display: none; }
 @media (pointer: coarse) {
   #stage:not(:has(.scene)) ~ #stick { display: grid; }
-  .acts button, #breathe { min-height: 40px; }
+  .acts button { min-height: 40px; }
   #say { bottom: auto; top: 12.2cqw; }
 }
 /* Phone held upright: the picture on top, the joystick in the space below */
@@ -107,9 +103,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @container (max-width: 520px) {
   #todo { font-size: 9px; line-height: 1.35; padding: 3px 7px 4px 5px; }
-  .chip, #stressbox { font-size: 9px; }
-  #note { bottom: 13cqw; }
+  .chip { font-size: 9px; }
 }
-#mute { position: fixed; left: 10px; bottom: 10px; z-index: 9; border: 0; border-radius: 99px; background: #0005; color: #fff; padding: 6px 12px; font-size: 12px; }
-@media (pointer: coarse) { #mute { bottom: auto; top: calc(6px + env(safe-area-inset-top)); left: 6px; padding: 5px 8px; font-size: 11px; background: #fff3; } }
+#menu { position: fixed; left: 10px; bottom: 10px; z-index: 9; display: flex; gap: 6px; }
+#menu button { border: 3px solid var(--ink); border-radius: 99px; background: #fff; padding: 5px 13px; font-size: 14px; }
+@media (pointer: coarse) {
+  #menu { bottom: auto; top: calc(6px + env(safe-area-inset-top)); left: 6px; }
+  #menu button { font-size: 12px; padding: 7px 10px; border-width: 2px; }
+}
+/* Phone held sideways: use the empty strip beside the picture, or the top middle if there isn't one */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  #menu { left: 50%; translate: -50% 0; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-aspect-ratio: 21/10) {
+  #menu { left: 4px; translate: none; flex-direction: column; }
+  #menu button { font-size: 10px; padding: 7px 5px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

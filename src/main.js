@@ -6,7 +6,7 @@ import { lookOf, playMorning } from './morning.js';
 import { applyMe, endingScene, gallery, home, howTo, introScene, lockIn, night, receiptScene, schoolScene } from './screens.js';
 import { ending, isLate } from './rules.js';
 import { $, load, save } from './ui.js';
-import { isMuted, toggleMute, unlock } from './sound.js';
+import { isMuted, music, toggleMute, unlock } from './sound.js';
 
 const found = new Set(load('endings', []));
 const remember = (id) => { found.add(id); save('endings', [...found]); };
@@ -17,34 +17,73 @@ addEventListener('pointerdown', unlock);
 addEventListener('keydown', unlock);
 addEventListener('click', unlock); // iPhones only allow sound from a finished tap
 
-async function day(world, index, prep) {
-  const m = await playMorning(world, index, prep, (state) => { self.game = { m: state, world }; });
-  const look = { ...lookOf(m), bag: !m.overslept, mood: m.stress > 60 ? 'stressed' : 'calm' };
-  if (!m.overslept) await schoolScene(m, look);
-  return { m, look };
+// Where you are in the story. Saved as you go, so Home (or closing the tab) never loses your place.
+let story = load('story', null);
+const goTo = (at, more = {}) => { story = { ...story, live: null, ...more, at }; save('story', story); };
+
+let world;
+$('home').onclick = () => { world.keep?.(); location.reload(); };
+addEventListener('pagehide', () => world?.keep?.());
+
+async function day(index, prep) {
+  const m = await playMorning(world, index, prep, {
+    saved: story.live,
+    keep(live) { story.live = live; save('story', story); },
+    onStart(state) { self.game = { m: state, world }; },
+  });
+  world.keep = null;
+  return { m, look: { ...lookOf(m), bag: !m.overslept, mood: isLate(m) ? 'stressed' : 'calm' } };
 }
+
+// Each step plays one part of the story and says where to go next.
+const STEPS = {
+  async monday() {
+    const monday = await day(0, []);
+    remember(ending(monday.m));
+    goTo('receipt', { monday });
+    music('home');
+    if (!monday.m.overslept) await schoolScene(monday.m, monday.look);
+  },
+  async receipt() {
+    music('home');
+    await receiptScene(story.monday.m, story.monday.look);
+    goTo('night');
+    await lockIn(isLate(story.monday.m));
+  },
+  async night() {
+    music('night');
+    goTo('tuesday', { prep: await night() });
+  },
+  async tuesday() {
+    const tuesday = await day(1, story.prep), id = ending(tuesday.m);
+    remember(id);
+    goTo('ending', { tuesday, id });
+    music('home');
+    if (!tuesday.m.overslept) await schoolScene(tuesday.m, tuesday.look);
+  },
+  async ending() {
+    music('home');
+    const { id, monday, tuesday } = story, choice = await endingScene(id, monday.m, tuesday.m, tuesday.look);
+    if (choice === 'redo') goTo('night'); // back to Monday night, then Tuesday again
+    if (choice === 'again') goTo('monday');
+    if (choice === 'endings') { await gallery([...found]); return 'home'; }
+    return undefined;
+  },
+};
 
 async function start() {
   applyMe();
   await document.fonts.ready;
-  const world = createWorld({ onUse: (id) => world.use?.(id) });
-  let next = null;
+  world = createWorld({ onUse: (id) => world.use?.(id) });
   for (;;) {
-    const choice = next ?? await home();
-    next = null;
+    $('home').hidden = true;
+    music('home');
+    const choice = await home(Boolean(story));
     if (choice === 'how') { await howTo(); continue; }
     if (choice === 'endings') { await gallery([...found]); continue; }
-    if (choice !== 'again') await introScene();
-    const monday = await day(world, 0, []);
-    remember(ending(monday.m));
-    await receiptScene(monday.m, monday.look);
-    await lockIn(isLate(monday.m));
-    do { // "Change last night" goes back to Monday night and tries Tuesday again
-      const tuesday = await day(world, 1, await night());
-      const id = ending(tuesday.m);
-      remember(id);
-      next = await endingScene(id, monday.m, tuesday.m, tuesday.look);
-    } while (next === 'redo');
+    $('home').hidden = false;
+    if (choice === 'start') { await introScene(); goTo('monday'); }
+    while (await STEPS[story.at]() !== 'home');
   }
 }
 start();

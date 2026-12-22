@@ -76,7 +76,6 @@ export async function socks(m, game) {
         put(i);
         if (worn[0] === null || worn[1] === null) { play('click'); return; }
         if (pile[worn[0]].id === pile[worn[1]].id) { play('good'); s.done('match'); return; }
-        m.stress += 2;
         play('bad');
         say(pick(['Not even close.', 'Nope.', 'Those are not friends.']), 1.6);
       };
@@ -84,9 +83,9 @@ export async function socks(m, game) {
       s.svg.addEventListener('pointerleave', drop);
       s.svg.addEventListener('pointercancel', drop);
     },
-    tick(dt) { game.time(dt, 'socks'); m.stress += dt * 0.35; },
+    tick(dt) { game.time(dt, 'socks'); },
   });
   const spare = shuffle(styles), on = worn.map((i) => (i === null ? null : pile[i].id));
-  if (result === 'match') { m.socks = [on[0], on[0]]; m.stress -= 12; }
+  if (result === 'match') { m.socks = [on[0], on[0]]; }
   else { const left = on[0] ?? spare[0]; m.socks = [left, on[1] ?? spare.find((id) => id !== left)]; }
 }

@@ -14,7 +14,7 @@ const PATH = Array.from({ length: 21 }, (_, i) => {
 const mirror = ([x, y]) => [800 - x, y];
 const poly = (pts) => pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
 
-/** Trace a wing on each side. A stressed hand shakes. Then leave it, even it up, or wipe it off. */
+/** Trace a wing on each side. A tired hand shakes a little. Then leave it, even it up, or wipe it off. */
 export async function eyeliner(m, game) {
   const strokes = [[], []], err = [null, null], width = [13, 13];
   let side = 0, pen = null, target = null, t = 0;
@@ -63,8 +63,8 @@ export async function eyeliner(m, game) {
     tick(dt, s) {
       game.time(dt, 'liner');
       if (!target || finished()) return;
-      t += dt;
-      const shake = handShake(m) * 0.55;
+      t += dt * 0.5; // slow wobble, not a tremor
+      const shake = handShake(m);
       const tip = [target[0] + (Math.sin(t * 17) + Math.sin(t * 29 + 1)) * shake / 2, target[1] + (Math.cos(t * 21) + Math.sin(t * 37)) * shake / 2];
       const el = s.find('#pen');
       el.setAttribute('opacity', 1);
@@ -78,7 +78,6 @@ export async function eyeliner(m, game) {
         // Redo whichever side is worse, a little thicker each time. Everyone knows how this goes.
         side = err[0] > err[1] ? 0 : 1;
         err[side] = null; strokes[side] = []; width[side] += 3; target = null;
-        m.stress += 3;
         play('click');
         say('Just a tiny bit more…', 2);
         s.draw();
@@ -86,5 +85,4 @@ export async function eyeliner(m, game) {
     },
   });
   if (result === 'wipe') { if (err[0] !== null || err[1] !== null) game.spend('liner', 1); m.liner = ['none', 'none']; }
-  else m.stress += linerEven(m) && m.liner[0] === 'clean' ? -12 : 4;
 }
