@@ -4,18 +4,18 @@ import { HAIR, INK, S, SKIN, dot, line, shape, shortHair } from './people.js';
 const eye = (x, side) => `<g transform="translate(${x} 300) scale(${side} 1)">
   ${shape('M-92 10 Q-10 -74 92 -6 Q20 62 -92 10 Z', '#fff')}
   <circle cx="4" cy="-2" r="36" fill="#7a4324" ${S}/>${dot(4, -2, 17, INK)}${dot(16, -15, 10, '#fff')}
-  ${line('M-98 -92 Q0 -146 100 -96', HAIR, 20)}
+  ${line('M-78 -88 Q10 -126 92 -80', HAIR, 14)}
   ${line('M-92 10 Q-10 -74 92 -6', INK, 15)}</g>`;
 
-const LIPS = 'M334 470 Q366 448 396 462 Q426 446 460 458 Q416 528 334 470 Z';
+const LIPS = 'M348 476 Q374 454 397 466 Q420 454 446 476 Q424 508 397 508 Q370 508 348 476 Z';
 export const CHEEKS = [[232, 420], [568, 420]], MOUTH = [397, 478];
 /** `blush` is how much is on each cheek (1 is plenty, 2 is a lot) and `lips` how much of the mouth is painted, 0 to 1. */
 export function mirrorFace({ blush = [0, 0], lips = 0 } = {}) {
-  return `<rect width="800" height="560" fill="var(--tile)"/>
+  return `<radialGradient id="cheek"><stop offset=".3" stop-color="#f08a75"/><stop offset="1" stop-color="#f08a75" stop-opacity="0"/></radialGradient><radialGradient id="powder"><stop offset=".25" stop-color="#ff3f70"/><stop offset="1" stop-color="#ff3f70" stop-opacity="0"/></radialGradient><rect width="800" height="560" fill="var(--tile)"/>
     ${shape(shortHair() ? 'M70 290 Q20 10 400 8 Q780 10 730 290 Z' : 'M20 600 Q-40 20 400 10 Q840 20 780 600 Z', HAIR)}
     ${shape('M104 600 Q80 90 400 86 Q720 90 696 600 Z', SKIN)}
-    ${CHEEKS.map(([x, y], i) => `${dot(x, y, 40, '#f08a75')}<circle class="blush" cx="${x}" cy="${y}" r="${40 + blush[i] * 16}" fill="#ff2f5f" opacity="${Math.min(0.95, blush[i] * 0.45)}"/>`).join('')}
+    ${CHEEKS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="54" fill="url(#cheek)"/><circle class="blush" cx="${x}" cy="${y}" r="${64 + blush[i] * 14}" fill="url(#powder)" opacity="${Math.min(1, blush[i] * 0.6)}"/>`).join('')}
     ${eye(285, -1)}${eye(515, 1)}
-    ${line('M392 376 Q386 408 412 406', INK, 7)}<path id="lips" d="${LIPS}" fill="#e0245e" stroke="${INK}" stroke-width="7" stroke-linejoin="round" opacity="${lips}"/>${line('M340 474 Q400 500 454 462', INK, 9)}
+    ${line('M392 376 Q386 408 412 406', INK, 7)}<path id="lips" d="${LIPS}" fill="#d8436d" opacity="${lips}"/>${line('M344 474 Q397 496 450 474', INK, 8)}
     ${shape('M98 226 Q120 72 400 70 Q680 72 702 226 Q540 180 470 104 Q350 196 98 226 Z', HAIR)}`;
 }

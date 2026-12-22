@@ -9,7 +9,7 @@ import { play } from '../sound.js';
 const PATH = Array.from({ length: 21 }, (_, i) => {
   const t = i / 20, u = 1 - t;
   return t < 0.78 ? (() => { const k = t / 0.78, v = 1 - k; return [515 + (v * v * -92 + 2 * v * k * -10 + k * k * 92), 300 + (v * v * 10 + 2 * v * k * -74 + k * k * -6)]; })()
-    : [515 + 92 + (0.22 - u) / 0.22 * 62, 300 - 6 - (0.22 - u) / 0.22 * 50];
+    : [515 + 92 + (0.22 - u) / 0.22 * 42, 300 - 6 - (0.22 - u) / 0.22 * 28];
 });
 const mirror = ([x, y]) => [800 - x, y];
 const STEADY = 15; // how far off the dots you can be, on average, before anyone can tell
@@ -49,7 +49,7 @@ async function colour(m, game) {
           const was = cheeks[i];
           cheeks[i] = Math.min(2, was + far / 700);
           const c = s.svg.querySelectorAll('.blush')[i];
-          c.setAttribute('opacity', Math.min(0.95, cheeks[i] * 0.45)); c.setAttribute('r', 40 + cheeks[i] * 16);
+          c.setAttribute('opacity', Math.min(1, cheeks[i] * 0.6)); c.setAttribute('r', 64 + cheeks[i] * 14);
           if (was <= 1.5 && cheeks[i] > 1.5) say('That’s a lot of blush.', 2);
         }
         buzz += mouth || i >= 0 ? far : 0;
@@ -67,7 +67,7 @@ async function colour(m, game) {
 
 /** Trace a wing on each side. A tired hand shakes a little. Then leave it, even it up, or wipe it off. */
 async function eyeliner(m, game) {
-  const strokes = [[], []], err = [null, null], width = [13, 13];
+  const strokes = [[], []], err = [null, null], width = [10, 10];
   let side = 0, pen = null, target = null, t = 0;
   const guide = () => (side ? PATH : PATH.map(mirror));
   const finished = () => err[0] !== null && err[1] !== null;
@@ -127,7 +127,7 @@ async function eyeliner(m, game) {
     on: {
       // Clears the drawing and lets you start over.
       wipe(_, s) {
-        for (const i of [0, 1]) { strokes[i] = []; err[i] = null; width[i] = 13; }
+        for (const i of [0, 1]) { strokes[i] = []; err[i] = null; width[i] = 10; }
         m.liner = ['none', 'none'];
         side = 0; target = null;
         play('toss');

@@ -109,7 +109,9 @@ function ankle(id, x) {
 function eye(x, mood, liner, side) {
   const flip = `transform="translate(${x} 128) scale(${side} 1)"`;
   const lid = mood === 'sleepy' ? line('M-11 2 Q0 9 11 2') : dot(0, 0, mood === 'stressed' ? 6 : 8, INK) + dot(3, -3, 2.5, '#fff');
-  const wing = { clean: line('M-10 -9 Q2 -16 11 -7 L22 -16', INK, 5), wild: line('M-12 -8 Q2 -20 13 -6 L36 -34', INK, 8) }[liner] ?? '';
+  // The line sits on the lid. Done well it ends in a little flick, done badly it takes off.
+  const flick = mood === 'sleepy' ? line('M10 3 L17 -2', INK, 4) : `<path d="M-8 -4 Q-3 -12 5 -9 Q10 -8 15 -12 Q14 -5 8 -3 Q3 -9 -8 -4 Z" fill="${INK}"/>`;
+  const wing = { clean: flick, wild: line('M-10 -5 Q0 -14 10 -5 L34 -28', INK, 8) }[liner] ?? '';
   return `<g ${flip}>${lid}${wing}</g>`;
 }
 
@@ -118,8 +120,8 @@ function eye(x, mood, liner, side) {
 export function headOf({ mood = 'calm', liner = [], blush = 0, lips = false, bedhead = false, style = playerStyle, player = true } = {}) {
   if (player && !playerMakeup) { liner = []; blush = 0; lips = false; }
   const smile = { sleepy: 'M190 160 Q200 166 210 160', calm: 'M182 152 Q200 172 218 152', stressed: 'M180 164 q7 -9 13 0 q7 9 14 0 q7 -9 13 0' }[mood];
-  const mouth = lips ? line(smile, INK, 13) + line(smile, '#e0245e', 7) : line(smile);
-  const cheek = (x) => dot(x, 150, [10, 14, 20][blush], ['#f08a75', '#ff6f91', '#ff2f5f'][blush]);
+  const mouth = lips ? `<path d="M185 155 Q193 152 200 156 Q207 152 215 155 Q209 171 200 171 Q191 171 185 155 Z" fill="#d8436d"/>${line({ sleepy: 'M187 157 Q200 161 213 157', calm: 'M183 153 Q200 169 217 153', stressed: 'M186 159 q7 -5 14 0 q7 5 14 0' }[mood], INK, 3)}` : line(smile);
+  const cheek = (x) => (blush === 1 ? `<ellipse cx="${x}" cy="149" rx="14" ry="9" fill="#ff5c86" opacity=".5"/>` : dot(x, 150, blush ? 20 : 10, blush ? '#ff2f5f' : '#f08a75'));
   const { back, fringe } = hairFor(style, bedhead);
   return {
     back: `<g class="head">${back}</g>`,

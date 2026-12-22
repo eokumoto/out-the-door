@@ -108,7 +108,7 @@ if (await page.locator('.scene').count()) { problems.push('hair never got neat')
 await use('makeup');
 for (const x of [464, 1136]) await drag(Array.from({ length: 10 }, (_, i) => [x + (i % 2 ? 50 : -50), 540]), 4);
 await drag(Array.from({ length: 12 }, (_, i) => [794 + (i % 2 ? 80 : -80), 656]), 4); await shot('makeup'); await tap('next');
-const right = [[423, 310], [450, 285], [480, 270], [515, 268], [555, 272], [607, 294], [640, 268], [669, 244]].map(([x, y]) => [x * 2, (y - 70) * 2]);
+const right = [[423, 310], [450, 285], [480, 270], [515, 268], [555, 272], [607, 294], [630, 279], [649, 266]].map(([x, y]) => [x * 2, (y - 70) * 2]);
 await drag(right.map(([x, y], i) => [1600 - x + (i % 2 ? 8 : -8), y + (i % 3 - 1) * 9]), 2); if ((await state()).liner[0] !== 'clean') problems.push('a quick, slightly wobbly line was called uneven'); await page.waitForTimeout(150);
 await drag(right.map(([x, y], i) => [x, y + (i > 4 ? -80 : 0)]), 6); await page.waitForTimeout(150); await shot('liner');
 await tap('wipe'); await page.waitForTimeout(100);
