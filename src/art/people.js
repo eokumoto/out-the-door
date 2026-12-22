@@ -11,6 +11,8 @@ export const SKINS = ['#fbd9bd', '#e9ac82', '#c98556', '#97592f', '#5f3722'];
 export const HAIRS = ['#2b1b26', '#6b3a22', '#c8632b', '#f2c75c', '#ff6f91', '#4f7df0'];
 export const HAIR_STYLES = ['short', 'spiky', 'curlyTop', 'bob', 'long', 'buns'];
 let playerStyle = 'bob';
+let playerMakeup = true; // the switch on the homepage
+export const setPlayerMakeup = (on) => { playerMakeup = on; };
 export const setPlayerStyle = (style) => { playerStyle = style; };
 export const shortHair = () => ['short', 'spiky', 'curlyTop'].includes(playerStyle);
 
@@ -113,24 +115,27 @@ function eye(x, mood, liner, side) {
 
 // A head in two parts, because the body goes between them. Both move together (class head); the features slide
 // sideways inside it (class gaze) to look left or right.
-export function headOf({ mood = 'calm', liner = [], bedhead = false, style = playerStyle } = {}) {
-  const mouth = { sleepy: line('M190 160 Q200 166 210 160'), calm: line('M182 152 Q200 172 218 152'), stressed: line('M180 164 q7 -9 13 0 q7 9 14 0 q7 -9 13 0') }[mood];
+export function headOf({ mood = 'calm', liner = [], blush = 0, lips = false, bedhead = false, style = playerStyle, player = true } = {}) {
+  if (player && !playerMakeup) { liner = []; blush = 0; lips = false; }
+  const smile = { sleepy: 'M190 160 Q200 166 210 160', calm: 'M182 152 Q200 172 218 152', stressed: 'M180 164 q7 -9 13 0 q7 9 14 0 q7 -9 13 0' }[mood];
+  const mouth = lips ? line(smile, INK, 13) + line(smile, '#e0245e', 7) : line(smile);
+  const cheek = (x) => dot(x, 150, [10, 14, 20][blush], ['#f08a75', '#ff6f91', '#ff2f5f'][blush]);
   const { back, fringe } = hairFor(style, bedhead);
   return {
     back: `<g class="head">${back}</g>`,
     front: `<g class="head"><ellipse cx="200" cy="124" rx="62" ry="64" fill="${SKIN}" ${S}/>
-      <g class="gaze">${dot(158, 150, 10, '#f08a75')}${dot(242, 150, 10, '#f08a75')}<g class="eyes">${eye(176, mood, liner[0], -1)}${eye(224, mood, liner[1], 1)}</g>${mouth}</g>${fringe}
+      <g class="gaze">${cheek(158)}${cheek(242)}<g class="eyes">${eye(176, mood, liner[0], -1)}${eye(224, mood, liner[1], 1)}</g>${mouth}</g>${fringe}
       ${mood === 'stressed' ? shape('M282 74 q14 22 0 30 q-14 -8 0 -30 Z', '#8fd3ff') : ''}</g>`,
   };
 }
 
 /**
  * @param {object} look top, bottom, shoes: garment ids. socks: [left, right]. mood: sleepy | calm | stressed.
- *                      liner: [left, right], each clean | wild | none. bedhead: true, false or 'half'. bag: boolean.
+ *                      liner: [left, right], each clean | wild | none. blush: 0, 1 or 2 (too much). lips: boolean. bedhead: true, false or 'half'. bag: boolean.
  */
-export function person({ top = 'pajamaTop', bottom = 'pajamas', shoes, socks = [], mood = 'calm', liner = [], bedhead = false, bag = false, armUp = false, style = playerStyle, skin, hair } = {}) {
+export function person({ top = 'pajamaTop', bottom = 'pajamas', shoes, socks = [], mood = 'calm', liner = [], blush = 0, lips = false, bedhead = false, bag = false, armUp = false, style = playerStyle, skin, hair } = {}) {
   const put = (id) => (id ? GARMENTS[id]() : '');
-  const { back, front } = headOf({ mood, liner, bedhead, style });
+  const { back, front } = headOf({ mood, liner, blush, lips, bedhead, style, player: !skin });
   const own = skin ? ` style="--skin:${skin};--hair:${hair}"` : '';
   return `<g${own}>
     ${back}

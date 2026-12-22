@@ -9,7 +9,7 @@ const MID = { x: 610, y: 500 };
 
 /** A deep pile with exactly two of every style. The first is near the top, its twin is buried far away. */
 export async function socks(m, game) {
-  const styles = shuffle(STYLES), size = styles.length;
+  const styles = shuffle(STYLES).slice(0, m.prep.includes('socks') ? 9 : STYLES.length), size = styles.length;
   const buried = shuffle(styles), angleOf = {};
   const lay = (id, i, top) => {
     // Twins start on opposite sides of the pile, turned different ways.
