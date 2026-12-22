@@ -29,7 +29,7 @@ async function walkTo(x, story) {
   await hold(s.x < x ? 'ArrowRight' : 'a', (q) => Math.abs(q.x - x) < 40);
 }
 const use = async (id) => { await page.click(`.near [data-use=${id}]`); await page.waitForTimeout(150); };
-async function wakeUp() { for (let i = 0; i < 120 && await page.locator('[data-do=up]').count(); i++) { await tap('up').catch(() => {}); await page.waitForTimeout(45); } }
+async function wakeUp() { for (let i = 0; i < 120 && await page.locator('[data-do=up]').count(); i++) { await tap('up').catch(() => {}); await page.waitForTimeout(200); } }
 const box = async () => page.locator('#stage').boundingBox();
 const toPage = async (x, y) => { const b = await box(); return [b.x + x * b.width / 1600, b.y + y * b.height / 900]; };
 const drag = async (pts, steps = 4) => { await page.mouse.move(...await toPage(...pts[0])); await page.mouse.down(); for (const p of pts.slice(1)) await page.mouse.move(...await toPage(...p), { steps }); await page.mouse.up(); };
@@ -38,10 +38,10 @@ await page.goto(url);
 await page.waitForSelector('[data-do=start]');
 await shot('home');
 await page.locator('[data-do=style][data-v=spiky] > rect').click();
-await tap('how'); await shot('how'); await tap('ok');
+await tap('how'); await page.waitForTimeout(400); await shot('how'); await tap('ok');
 await page.click('[data-do=start]');
 await page.waitForTimeout(900); await shot('intro');
-await tap('skip');
+const began = Date.now(); await page.waitForSelector('[data-do=up]'); console.log('intro ended by itself after', Date.now() - began + 900, 'ms');
 await page.waitForTimeout(200); await shot('alarm');
 await wakeUp();
 console.log('awake', JSON.stringify(await state()));
@@ -94,6 +94,7 @@ await tap('sleep'); await page.waitForTimeout(200); await wakeUp();
 await walkTo(712, 0); await use('laidOut'); await walkTo(1536, 0); await use('paired'); await page.evaluate(() => { game.m.clock = Math.max(game.m.clock, 445); }); await page.waitForTimeout(1500); await walkTo(1800, 0); await use('teeth');
 await drag([[520, 430], ...Array.from({ length: 50 }, (_, i) => [i % 2 ? 1090 : 510, 420 + (i % 5) * 12])], 9);
 await walkTo(2157, 1); await use('go'); await page.waitForTimeout(300); await tap('skip'); await page.waitForTimeout(700); await shot('ending'); console.log('tuesday left at', (await state()).clock.toFixed(1));
+await tap('redo'); await page.waitForTimeout(300); if (!await page.locator('[data-do=sleep]').count()) problems.push('could not change last night'); await tap('sleep'); await page.waitForTimeout(300); await wakeUp(); await walkTo(2157, 1); await use('go'); await page.waitForTimeout(300); await tap('skip'); await page.waitForTimeout(500);
 await tap('endings'); await page.waitForTimeout(300); await shot('gallery'); await tap('back'); await page.waitForTimeout(300);
 console.log('back home:', await page.locator('[data-do=start]').count() === 1);
 console.log(problems.length ? `PROBLEMS\n${problems.join('\n')}` : 'no errors');

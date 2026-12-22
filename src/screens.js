@@ -32,33 +32,33 @@ export function home() {
 }
 
 export const howTo = () => scene(`${flat(0, 0, 1600, 900, 'var(--accent)')}${big('How to play', 800, 140, 110)}
-  ${[['Walk', isTouch() ? 'Use the joystick' : 'WASD or arrow keys'], ['Do things', isTouch() ? 'Tap when you’re close' : 'Click when you’re close'], ['Watch the clock', 'Leave by 7:40'], ['Breathe', 'Hold the button']].map(([a, b], i) => `<rect x="${60 + i * 380}" y="210" width="340" height="470" rx="34" fill="#fffaf0" ${S}/>${text(a, 230 + i * 380, 590, 40)}${text(b, 230 + i * 380, 638, 28, { w: 500 })}`).join('')}
+  ${[['Walk', isTouch() ? 'Use the joystick' : 'WASD or arrow keys'], ['Do things', isTouch() ? 'Tap when you’re close' : 'Click when you’re close'], ['Watch the clock', 'Leave by 7:40'], ['Prep at night', 'Make Tuesday easier']].map(([a, b], i) => `<rect x="${60 + i * 380}" y="210" width="340" height="470" rx="34" fill="#fffaf0" ${S}/>${text(a, 230 + i * 380, 590, 40)}${text(b, 230 + i * 380, 638, 28, { w: 500 })}`).join('')}
   ${at(person({ top: 'hoodie', bottom: 'jeans', shoes: 'sneakers' }), 230, 520, 0.36)}${line('M110 400 H70 l20 -20 M70 400 l20 20', INK, 10)}${line('M350 400 H390 l-20 -20 M390 400 l-20 20', INK, 10)}
   <circle cx="610" cy="380" r="120" fill="${YELLOW}"/>${sockAt('dotBlue', 590, 372, 1)}${sockAt('dotBlue', 640, 400, 1)}
   <circle cx="990" cy="380" r="112" fill="#fff" ${S}/>${line('M990 380 V304', INK, 14)}${line('M990 380 L944 424', '#f0322b', 14)}${dot(990, 380, 12, INK)}
-  ${bust({ top: 'hoodie', mood: 'sleepy' }, 1270, 250, 200)}
-  ${button('Got it', 'ok', 800, 790, 300, { fill: YELLOW, size: 54, h: 110 })}`, { label: 'How to play. Walk with WASD or arrow keys. Click things when you are close. Leave by 7:40. Hold Breathe to calm down.' });
+  <circle cx="1370" cy="380" r="112" fill="${NIGHT}" ${S}/><path d="M1400 306 a80 80 0 1 0 44 118 a66 66 0 0 1 -44 -118 Z" fill="${YELLOW}"/>${dot(1420, 350, 7, '#fff')}
+  ${button('Got it', 'ok', 800, 790, 300, { fill: YELLOW, size: 54, h: 110 })}`, { label: 'How to play. Walk with WASD or arrow keys. Click things when you are close. Leave by 7:40. After Monday you get ready for Tuesday.' });
 
-// Plays panels one after another. Click to go on, Skip to leave. Returns early on skip.
+// Plays panels one after another. Click anywhere to jump to the next one, Skip to leave them all.
 async function panels(list) {
-  for (const { art, label, seconds = 3.2, sound } of list) {
+  for (const [i, { art, label, seconds = 2.2, sound }] of list.entries()) {
     let left = seconds;
     if (sound) play(sound);
-    const how = await scene(`<g class="btn" data-do="next"><rect width="1600" height="900" opacity="0"/>${art}</g>${skip()}`, { label, className: 'panel', tick(dt, s) { left -= dt; if (left <= 0) s.done('next'); } });
+    const how = await scene(`<g class="btn" data-do="next"><rect width="1600" height="900" opacity="0"/>${art}</g>${i ? '' : `<g pointer-events="none">${box(1070, 798, 270, 56, INK, 28)}${text(isTouch() ? 'Tap to go on' : 'Click to go on', 1205, 836, 30, { fill: '#fff' })}</g>`}${skip()}`, { label, className: 'panel', tick(dt, s) { left -= dt; if (left <= 0) s.done('next'); } });
     if (how === 'skip') return;
   }
 }
 
 export const introScene = () => panels([
-  { label: 'You open the classroom door. Class already started.', sound: 'door', art: `${flat(0, 0, 1600, 900, '#8fd9cf')}${flat(0, 730, 1600, 170, 'var(--floor)')}${line('M0 730 H1600', INK, 9)}
+  { label: 'You open the classroom door. Class already started.', seconds: 1.8, sound: 'door', art: `${flat(0, 0, 1600, 900, '#8fd9cf')}${flat(0, 730, 1600, 170, 'var(--floor)')}${line('M0 730 H1600', INK, 9)}
     ${box(90, 110, 780, 330, '#1f6b57', 14)}${text('Presentations today', 480, 250, 62, { fill: '#fff' })}${line('M220 330 H740', '#8fd9cf', 10)}
     ${box(1130, 170, 330, 560, 'var(--dark)', 8)}${shape('M1460 170 L1560 130 L1560 790 L1460 730 Z', 'var(--door)')}<g class="peek">${at(person({ ...MESS, bag: true }), 1290, 760, 0.72)}</g>
     <circle cx="1000" cy="200" r="76" fill="#fff" ${S}/>${line('M1000 200 L1040 222', INK, 10)}${line('M1000 200 V146', '#f0322b', 8)}
     ${[230, 520, 810].map((x, i) => at(person({ top: ['sweater', 'tee', 'floral'][i], bottom: 'jeans', ...KIDS[i] }), x, 960, 0.62) + box(x - 150, 740, 300, 30, '#f7c948', 8)).join('')}` },
-  { label: 'Everyone looks at you.', art: `${rays(800, 430, 'var(--accent)', 'var(--accentB)')}${at(person({ ...MESS, bag: true }), 800, 880, 1.06)}
+  { label: 'Everyone looks at you.', seconds: 1.4, art: `${rays(800, 430, 'var(--accent)', 'var(--accentB)')}${at(person({ ...MESS, bag: true }), 800, 880, 1.06)}
     ${[[180, 200], [330, 470], [170, 710], [1420, 180], [1270, 440], [1400, 640]].map(([x, y], i) => `<g class="pop" style="animation-delay:${i * 0.12}s"><ellipse cx="${x}" cy="${y}" rx="96" ry="62" fill="#fff" ${S}/><circle cx="${x + (x < 800 ? 36 : -36)}" cy="${y}" r="30" fill="${INK}"/></g>`).join('')}` },
-  { label: 'Ugh.', sound: 'bad', seconds: 2.4, art: `${flat(0, 0, 1600, 900, YELLOW)}${bust(MESS, 460, 300, 680)}<g class="pop">${big('UGH.', 800, 270, 270, { turn: -5, edge: 44 })}</g>` },
-  { label: 'Rewind to 7:00.', sound: 'rewind', seconds: 2.6, art: `${rays(800, 450, NIGHT, '#3a3488')}${big('8:31', 330, 490, 130)}${line('M720 370 L620 450 L720 530', YELLOW, 34)}${line('M860 370 L760 450 L860 530', YELLOW, 34)}<g class="pop">${big('7:00', 1220, 540, 250, { fill: YELLOW, edge: 40 })}</g>` },
+  { label: 'Ugh.', sound: 'bad', seconds: 1.1, art: `${flat(0, 0, 1600, 900, YELLOW)}${bust(MESS, 460, 300, 680)}<g class="pop">${big('UGH.', 800, 270, 270, { turn: -5, edge: 44 })}</g>` },
+  { label: 'Rewind to 7:00.', sound: 'rewind', seconds: 1.4, art: `${rays(800, 450, NIGHT, '#3a3488')}${big('8:31', 330, 490, 130)}${line('M720 370 L620 450 L720 530', YELLOW, 34)}${line('M860 370 L760 450 L860 530', YELLOW, 34)}<g class="pop">${big('7:00', 1220, 540, 250, { fill: YELLOW, edge: 40 })}</g>` },
 ]);
 
 const REACTIONS = {
@@ -89,18 +89,18 @@ export function receiptScene(m, look) {
   play(late ? 'bad' : 'good');
   return scene(`${flat(0, 0, 1600, 900, 'var(--band)')}<g class="print">${receiptArt(170, 60, m.day.name, rowsOf(m, 9), footer(m), { turn: -3, good: !late })}</g>
     ${late ? big(`${by} minute${by === 1 ? '' : 's'}`, 1130, 230, 130, { fill: YELLOW }) + big('late', 1130, 360, 130, { fill: YELLOW }) : big('On time.', 1130, 230, 130, { fill: YELLOW }) + big('Just.', 1130, 360, 110, { fill: '#fff' })}
-    ${top ? text(`Most of it went to: ${top.name.toLowerCase()}`, 1130, 430, 34, { fill: '#fff' }) : ''}${at(person({ ...look, mood: late || m.stress > 55 ? 'stressed' : 'calm' }), 1130, 1180, 0.96)}${button('Next', 'next', 1460, 826, 190, { size: 40, h: 80 })}`, { label: `${m.day.name} receipt. ${footer(m).join(', ')}.` });
+    ${top ? text(`Most of it went to: ${top.name.toLowerCase()}`, 1130, 430, 34, { fill: '#fff' }) : ''}${at(person({ ...look, mood: late || m.stress > 55 ? 'stressed' : 'calm' }), 1130, 1180, 0.96)}${button('Get ready for Tuesday', 'next', 1250, 810, 600, { fill: YELLOW, size: 48, h: 104 })}`, { label: `${m.day.name} receipt. ${footer(m).join(', ')}.` });
 }
 
 export const lockIn = (late) => panels([
-  ...(late ? [{ label: 'Ugh.', sound: 'bad', seconds: 2.2, art: `${rays(800, 430, 'var(--accent)', 'var(--accentB)')}${bust({ ...MESS, liner: [], top: 'hoodie' }, 460, 300, 680)}<g class="pop">${big('UGH.', 800, 270, 270, { turn: -5, edge: 44 })}</g>` }] : []),
-  { label: late ? 'Not tomorrow.' : 'Tomorrow, easier.', sound: 'good', art: `${rays(800, 520, NIGHT, '#3a3488')}${bust({ mood: 'calm' }, 480, 290, 640)}<g class="pop">${big(late ? 'Not tomorrow.' : 'Tomorrow, easier.', 800, 220, late ? 170 : 150, { fill: YELLOW, turn: -3, edge: 36 })}</g>` },
+  ...(late ? [{ label: 'Ugh.', sound: 'bad', seconds: 1.1, art: `${rays(800, 430, 'var(--accent)', 'var(--accentB)')}${bust({ ...MESS, liner: [], top: 'hoodie' }, 460, 300, 680)}<g class="pop">${big('UGH.', 800, 270, 270, { turn: -5, edge: 44 })}</g>` }] : []),
+  { label: late ? 'Not tomorrow.' : 'Tomorrow, easier.', sound: 'good', seconds: 1.5, art: `${rays(800, 520, NIGHT, '#3a3488')}${bust({ mood: 'calm' }, 480, 290, 640)}<g class="pop">${big(late ? 'Not tomorrow.' : 'Tomorrow, easier.', 800, 220, late ? 170 : 150, { fill: YELLOW, turn: -3, edge: 36 })}</g>` },
 ]);
 
 export async function night() {
   const picked = new Set();
   const icons = { phone: (x, y) => phoneIcon(x, y, 1.3), clothes: (x, y) => garment('shirt', 'top', x, y, 130, 130), socks: (x, y) => sockAt('dotBlue', x + 50, y + 60, 0.65) + sockAt('dotBlue', x + 80, y + 74, 0.65), breakfast: (x, y) => toast(x, y, 1.3) };
-  await scene(() => `${flat(0, 0, 1600, 900, NIGHT)}<circle cx="1440" cy="130" r="70" fill="${YELLOW}"/>${big('Get ready for tomorrow', 700, 130, 92)}
+  await scene(() => `${flat(0, 0, 1600, 900, NIGHT)}<circle cx="1440" cy="130" r="70" fill="${YELLOW}"/>${big('Get ready for Tuesday', 700, 120, 92)}${text('It’s Monday night. Pick what to do before bed.', 210, 190, 36, { fill: '#fff', anchor: 'start', w: 500 })}
     ${Object.entries(PREP).map(([id, p], i) => { const x = 210 + (i % 2) * 620, y = 230 + Math.floor(i / 2) * 230, on = picked.has(id); return `<g class="btn" role="button" tabindex="0" data-do="pick" data-id="${id}" aria-pressed="${on}" aria-label="${p.name}. ${p.effect}"><rect x="${x}" y="${y}" width="560" height="190" rx="34" fill="${on ? YELLOW : '#fff'}" ${S}/>${icons[id](x + 30, y + 30)}${text(p.name, x + 190, y + 90, 38, { anchor: 'start' })}${text(p.effect, x + 190, y + 130, 28, { anchor: 'start', w: 500 })}${text('30 min', x + 190, y + 166, 24, { anchor: 'start', w: 700, fill: '#8a6f9c' })}${on ? dot(x + 520, y + 40, 24, INK) + line(`M${x + 509} ${y + 40} l8 9 l15 -18`, YELLOW, 6) : ''}</g>`; }).join('')}
     ${(() => { const bed = bedtime([...picked]), late = bed > GOOD_BEDTIME; return text(`Bedtime ${formatBedtime(bed)}`, 210, 790, 52, { fill: late ? '#ff8a80' : '#fff', anchor: 'start' }) + text(['Plenty of sleep', 'A bit tired. You’ll snooze once, like it or not', 'Too late. You’ll snooze twice, like it or not'][forcedSnoozes(bed)], 210, 838, 32, { fill: late ? '#ff8a80' : '#c9b8ff', anchor: 'start', w: 500 }); })()}
     ${button('Go to sleep', 'sleep', 1200, 805, 380, { fill: YELLOW, size: 52, h: 110 })}`,
@@ -119,7 +119,7 @@ export function endingScene(id, before, after, look) {
   return scene(`${rays(420, 450, 'var(--tile)', 'var(--tileB)')}${at(person(look), 320, 860, 0.92)}${big(title, 1040, 130, title.length > 17 ? 84 : 110)}${text(words, 1040, 188, 34)}
     ${receiptArt(570, 240, before.day.name, rowsOf(before, 6), footer(before), { turn: -3, k: 0.86, good: !isLate(before) })}${receiptArt(1090, 230, after.day.name, rowsOf(after, 6), footer(after), { turn: 3, k: 0.86, good: !isLate(after) })}
     ${gained > 0 ? `<g class="pop">${bubble(`${gained} minute${gained === 1 ? '' : 's'} back, thanks to last night`, 1040, 745, 800, 40)}</g>` : ''}
-    ${button('Play again', 'again', 900, 840, 330, { fill: YELLOW, size: 44, h: 88 })}${button('Endings', 'endings', 1220, 840, 260, { size: 40, h: 88 })}`, { label: `Ending: ${title}. ${words}` });
+    ${button('Change last night', 'redo', 790, 840, 420, { fill: YELLOW, size: 42, h: 88 })}${button('Play again', 'again', 1150, 840, 260, { size: 40, h: 88 })}${button('Endings', 'endings', 1420, 840, 230, { size: 40, h: 88 })}`, { label: `Ending: ${title}. ${words}` });
 }
 
 const ENDING_LOOKS = {
