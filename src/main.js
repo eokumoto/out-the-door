@@ -23,7 +23,11 @@ let story = load('story', null);
 const goTo = (at, more = {}) => { story = { ...story, live: null, ...more, at }; save('story', story); };
 
 let world;
-$('home').onclick = () => { world.keep?.(); location.reload(); };
+const askToExit = () => { world.held.clear(); $('exit-note').hidden = !story; $('exit').showModal(); };
+$('home').onclick = askToExit;
+$('stay').onclick = () => $('exit').close(); // Esc closes it too
+$('leave').onclick = () => { world.keep?.(); location.reload(); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && !$('home').hidden && !$('exit').open) { e.preventDefault(); askToExit(); } });
 addEventListener('pagehide', () => world?.keep?.());
 
 async function day(index, prep) {

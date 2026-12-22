@@ -15,6 +15,10 @@ body { margin: 0; background: var(--ink); color: var(--ink); font: 800 16px 'Fig
 
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 4px solid #2f6fed; outline-offset: 3px; }
+/* Drawn buttons show keyboard focus on their own edge; the browser's box would follow clipped art out of the button */
+.btn:focus { outline: none; }
+.btn:focus-visible > :is(rect, circle):first-child, .btn:focus-visible .face > rect { stroke: #2f6fed; stroke-width: 9; }
+.btn:focus-visible > rect[opacity='0'] { opacity: 1; fill: none; }
 
 /* Full-screen scenes */
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; animation: in .22s ease-out; }
@@ -125,6 +129,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #todo { font-size: 9px; line-height: 1.35; padding: 3px 7px 4px 5px; }
   .chip { font-size: 9px; }
 }
+#exit { border: 5px solid var(--ink); border-radius: 26px; background: #fffaf0; color: var(--ink); padding: 22px 28px 24px; text-align: center; max-width: min(420px, 92vw); }
+#exit::backdrop { background: #2a1a38b3; }
+#exit h2 { font: 400 28px/1.15 'Bagel Fat One', system-ui; margin: 0 0 8px; }
+#exit p { font-weight: 500; margin: 0 0 18px; }
+#exit div { display: flex; gap: 10px; justify-content: center; }
+#exit button { border: 4px solid var(--ink); border-radius: 99px; background: #fff; padding: 9px 20px; font-size: 17px; }
+#exit #stay { background: var(--yellow); }
+body:has(#exit[open]) #stage *, body:has(#exit[open]) #stage *::after { animation-play-state: paused; }
 #menu { position: fixed; left: 10px; bottom: 10px; z-index: 9; display: flex; gap: 6px; }
 #menu button { border: 3px solid var(--ink); border-radius: 99px; background: #fff; padding: 5px 13px; font-size: 14px; }
 @media (pointer: coarse) {

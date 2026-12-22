@@ -56,7 +56,7 @@ export function scene(art, { label = '', on = {}, setup, tick, className = '' } 
       let last = performance.now();
       const loop = (now) => {
         if (!open) return;
-        tick(Math.min(0.05, (now - last) / 1000), self);
+        if (!isPaused()) tick(Math.min(0.05, (now - last) / 1000), self);
         last = now;
         requestAnimationFrame(loop);
       };
@@ -64,6 +64,9 @@ export function scene(art, { label = '', on = {}, setup, tick, className = '' } 
     }
   });
 }
+
+// The game stands still while the exit pop-up is open.
+export const isPaused = () => $('exit').open;
 
 let sayTimer;
 export function say(message, seconds = 2.6) {
@@ -77,6 +80,6 @@ export function say(message, seconds = 2.6) {
 export const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(`out-the-door:${key}`)) ?? fallback; } catch { return fallback; } };
 export const save = (key, value) => { try { localStorage.setItem(`out-the-door:${key}`, JSON.stringify(value)); } catch { /* private mode: play on without saving */ } };
 export const isTouch = () => matchMedia('(pointer: coarse)').matches;
-export const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+export const wait = async (ms) => { do await new Promise((r) => { setTimeout(r, ms); }); while (isPaused()); };
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export const shuffle = (list) => list.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);

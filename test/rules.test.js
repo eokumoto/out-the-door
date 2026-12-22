@@ -47,11 +47,20 @@ test('people notice what you skipped, and only that', () => {
   assert.ok(!R.reactions({ ...perfect(), liner: ['none', 'none'] }).includes('liner'));
 });
 
+test('people name the piece that looks off', () => {
+  const wearing = (day, outfit) => R.outfitFlaw({ day: R.DAYS[day], outfit: { ...R.bestOutfit(R.DAYS[day]), ...outfit } });
+  assert.deepEqual(wearing(0, { bottom: 'pajamas' }), { slot: 'bottom', words: 'are those pajama pants?' });
+  assert.deepEqual(wearing(0, { shoes: null }), { slot: 'shoes', words: 'where are your shoes?' });
+  assert.deepEqual(wearing(0, { top: 'tank' }), { slot: 'top', words: 'a tank top? in the rain?' });
+  assert.deepEqual(wearing(1, { shoes: 'loafers' }), { slot: 'shoes', words: 'loafers? on PE day?' });
+  for (const item of Object.values(R.CLOTHES)) assert.ok(item.name);
+});
+
 test('every ending can be reached', () => {
   const late = { clock: R.LEAVE_BY + 5 };
   const got = {
     calm: perfect(), goodEnough: { ...perfect(), ate: null }, barely: { ...perfect(), clock: R.LEAVE_BY },
-    pajamas: { ...perfect(), outfit: { bottom: 'pajamas' } }, distance: { ...perfect(), teeth: 0 },
+    pajamas: { ...perfect(), outfit: { ...R.bestOutfit(R.DAYS[0]), bottom: 'pajamas' } }, distance: { ...perfect(), teeth: 0 },
     worthIt: { ...perfect(), ...late, liner: ['clean', 'clean'] }, scroll: { ...perfect(), ...late, ledger: { phone: 9 } },
     late: { ...perfect(), ...late }, secondPeriod: { ...perfect(), clock: R.LEAVE_BY + 30 }, bed: { ...perfect(), overslept: true },
   };
