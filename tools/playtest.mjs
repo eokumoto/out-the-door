@@ -132,11 +132,19 @@ await walkTo(1536, 0); await use('socks'); await page.waitForTimeout(300); await
 await walkTo(470, 1); await use('breakfast'); await cook(); await walkTo(1500, 0); await page.evaluate(() => { game.m.clock = Math.max(game.m.clock, 445); }); await page.waitForTimeout(1500); await walkTo(1800, 0); await use('teeth');
 await drag([[520, 430], ...Array.from({ length: 50 }, (_, i) => [i % 2 ? 1090 : 510, 420 + (i % 5) * 12])], 9);
 await walkTo(1872, 1); await use('hook'); await walkTo(2157, 1); await use('go'); await page.waitForTimeout(300); await tap('skip'); await page.waitForTimeout(700); await shot('ending'); console.log('tuesday left at', (await state()).clock.toFixed(1));
-await tap('redo'); await page.waitForTimeout(300); if (!await page.locator('[data-do=sleep]').count()) problems.push('could not change last night'); await tap('sleep'); await page.waitForTimeout(300); await wakeUp(); await walkTo(2157, 1); await use('go'); await page.waitForTimeout(300); await tap('skip'); await page.waitForTimeout(500);
-await page.click('#home'); await page.click('#leave'); await page.waitForSelector('[data-do=continue]'); await tap('continue'); await page.waitForTimeout(500);
-if (!await page.locator('[data-do=redo]').count()) problems.push('Continue did not return to the ending');
+if (await page.locator('[data-do=redo], [data-do=again]').count()) problems.push('old buttons on the ending');
 await tap('endings'); await page.waitForTimeout(300); await shot('gallery'); await tap('back'); await page.waitForTimeout(300);
-console.log('back home:', await page.locator('[data-do=start]').count() === 1);
+for (const name of ['wednesday', 'thursday']) {
+  await tap('next'); await page.waitForTimeout(300); await shot(`night-${name}`); await tap('sleep'); await page.waitForTimeout(300); await wakeUp();
+  if (name === 'wednesday') { await walkTo(712, 0); await use('clothes'); await page.waitForTimeout(300); await shot('closet-wednesday'); await tap('done'); }
+  await walkTo(2157, 1); await use('go'); await page.waitForTimeout(300); await tap('skip'); await page.waitForTimeout(700); await shot(`ending-${name}`);
+  if (!await page.locator(`text=${name[0].toUpperCase()}${name.slice(1)}`).count()) problems.push(`no receipt for ${name}`);
+}
+await page.click('#home'); await page.click('#leave'); await page.waitForSelector('[data-do=continue]'); await tap('makeup'); await page.waitForTimeout(100); await shot('no-makeup'); await tap('continue'); await page.waitForTimeout(500);
+if (!await page.locator('[data-do=next]').count()) problems.push('Continue did not return to the ending');
+await tap('next'); await page.waitForTimeout(300); await tap('sleep'); await page.waitForTimeout(300); await wakeUp(); await page.waitForTimeout(400);
+if ((await page.locator('#todo').textContent()).includes('Makeup')) problems.push('makeup is off but still on the list');
+await shot('friday');
 console.log(problems.length ? `PROBLEMS\n${problems.join('\n')}` : 'no errors');
 await browser.close();
 process.exit(problems.length ? 1 : 0);

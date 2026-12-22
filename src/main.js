@@ -5,7 +5,7 @@ import { createWorld } from './world.js';
 import { lookOf, playMorning } from './morning.js';
 import { applyMe, me, endingScene, gallery, home, howTo, lockIn, night, receiptScene, schoolScene } from './screens.js';
 import { introFilm } from './film.js';
-import { WAKE, ending, isLate } from './rules.js';
+import { WAKE, dayOf, ending, isLate } from './rules.js';
 import { $, load, save } from './ui.js';
 import { isMuted, music, toggleMute, unlock } from './sound.js';
 
@@ -22,7 +22,7 @@ addEventListener('click', unlock); // iPhones only allow sound from a finished t
 let story = load('story-2', null);
 const goTo = (at, more = {}) => { story = { ...story, live: null, ...more, at }; save('story-2', story); };
 
-const FRESH = { prep: [], alarm: WAKE };
+const FRESH = { n: 0, prep: [], alarm: WAKE, streak: 0 };
 
 let world;
 const askToExit = () => { world.held.clear(); $('exit-note').hidden = !story; $('exit').showModal(); };
@@ -44,39 +44,37 @@ async function day(index, prep, alarm) {
   return { m, look: { ...lookOf(m), bag: !m.overslept, mood: isLate(m) ? 'stressed' : 'calm' } };
 }
 
-// Each step plays one part of the story and says where to go next.
+// Each step plays one part of the story and says where to go next. After the first Monday it goes round and round:
+// night, morning, ending, night...
 const STEPS = {
   async monday() {
-    const monday = await day(0, []);
-    remember(ending(monday.m));
-    goTo('receipt', { monday });
+    const today = await day(0, []);
+    remember(ending(today.m));
+    goTo('receipt', { today, streak: isLate(today.m) ? 0 : 1 });
     music('home');
-    if (!monday.m.overslept) await schoolScene(monday.m, monday.look);
+    if (!today.m.overslept) await schoolScene(today.m, today.look);
   },
   async receipt() {
     music('home');
-    await receiptScene(story.monday.m, story.monday.look);
-    goTo('night');
-    await lockIn(isLate(story.monday.m));
+    await receiptScene(story.today.m, story.today.look);
+    goTo('night', { n: 1 });
+    await lockIn(isLate(story.today.m));
   },
   async night() {
     music('night');
-    goTo('tuesday', await night(story.prep, story.alarm));
+    goTo('morning', await night(dayOf(story.n), story.alarm));
   },
-  async tuesday() {
-    const tuesday = await day(1, story.prep, story.alarm), id = ending(tuesday.m);
+  async morning() {
+    const today = await day(story.n, story.prep, story.alarm), id = ending(today.m);
     remember(id);
-    goTo('ending', { tuesday, id });
+    goTo('ending', { yesterday: story.today, today, id, streak: isLate(today.m) ? 0 : story.streak + 1 });
     music('home');
-    if (!tuesday.m.overslept) await schoolScene(tuesday.m, tuesday.look);
+    if (!today.m.overslept) await schoolScene(today.m, today.look);
   },
   async ending() {
     music('home');
-    const { id, monday, tuesday } = story, choice = await endingScene(id, monday.m, tuesday.m, tuesday.look);
-    if (choice === 'redo') goTo('night'); // back to Monday night, then Tuesday again
-    if (choice === 'again') goTo('monday', FRESH);
-    if (choice === 'endings') { await gallery([...found]); return 'home'; }
-    return undefined;
+    if (await endingScene(story) === 'next') goTo('night', { n: story.n + 1 });
+    else await gallery([...found]);
   },
 };
 
@@ -92,7 +90,7 @@ async function start() {
     if (choice === 'endings') { await gallery([...found]); continue; }
     $('home').hidden = false;
     if (choice === 'start') { await introFilm(); goTo('monday', FRESH); }
-    while (await STEPS[story.at]() !== 'home');
+    for (;;) await STEPS[story.at]();
   }
 }
 start();

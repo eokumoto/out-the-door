@@ -2,16 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../src/rules.js';
 
-const perfect = (day = 0) => ({ ...R.newMorning(day), outfit: R.bestOutfit(R.DAYS[day]), teeth: 1, hair: 1, socks: ['a', 'a'], ate: 'pancake', shower: 1, keys: true });
+const perfect = (day = 0) => ({ ...R.newMorning(day), outfit: R.bestOutfit(R.dayOf(day)), teeth: 1, hair: 1, socks: ['a', 'a'], ate: 'pancake', shower: 1, keys: true });
 
 test('every day has a perfect outfit in the closet, and pajamas never fit', () => {
   for (const day of R.DAYS) {
     for (const [slot, id] of Object.entries(R.bestOutfit(day))) {
       assert.equal(R.CLOTHES[id].slot, slot);
-      assert.equal(R.fit(id, day), 2, `${day.name} ${slot}`);
+      assert.equal(R.fit(id, day), 2, `${day.plan} ${slot}`);
     }
     assert.equal(R.fit('pajamas', day), 0);
   }
+});
+
+test('days keep coming, with weekends off and something new to dress for', () => {
+  assert.equal(R.dayOf(1).name, 'Tuesday');
+  assert.deepEqual([R.dayOf(4).name, R.dayOf(5).name, R.dayOf(5).eve], ['Friday', 'Monday', 'Sunday']);
+  for (let n = 0; n < 30; n++) assert.notEqual(R.dayOf(n).plan, R.dayOf(n + 1).plan);
 });
 
 test('a short night makes your hand a little less steady', () => {
@@ -47,7 +53,7 @@ test('people notice what you skipped, and only that', () => {
 });
 
 test('people name the piece that looks off', () => {
-  const wearing = (day, outfit) => R.outfitFlaw({ day: R.DAYS[day], outfit: { ...R.bestOutfit(R.DAYS[day]), ...outfit } });
+  const wearing = (day, outfit) => R.outfitFlaw({ day: R.dayOf(day), outfit: { ...R.bestOutfit(R.dayOf(day)), ...outfit } });
   assert.deepEqual(wearing(0, { bottom: 'pajamas' }), { slot: 'bottom', words: 'are those pajama pants?' });
   assert.deepEqual(wearing(0, { shoes: null }), { slot: 'shoes', words: 'where are your shoes?' });
   assert.deepEqual(wearing(0, { top: 'tank' }), { slot: 'top', words: 'a tank top? in the rain?' });
@@ -65,7 +71,7 @@ test('every ending can be reached', () => {
   const late = { clock: R.LEAVE_BY + 5 };
   const got = {
     calm: perfect(), goodEnough: { ...perfect(), ate: null }, barely: { ...perfect(), clock: R.LEAVE_BY },
-    pajamas: { ...perfect(), outfit: { ...R.bestOutfit(R.DAYS[0]), bottom: 'pajamas' } }, distance: { ...perfect(), teeth: 0 },
+    pajamas: { ...perfect(), outfit: { ...R.bestOutfit(R.dayOf(0)), bottom: 'pajamas' } }, distance: { ...perfect(), teeth: 0 },
     worthIt: { ...perfect(), ...late, liner: ['clean', 'clean'] }, scroll: { ...perfect(), ...late, ledger: { phone: 9 } },
     late: { ...perfect(), ...late }, secondPeriod: { ...perfect(), clock: R.LEAVE_BY + 30 }, bed: { ...perfect(), overslept: true },
   };

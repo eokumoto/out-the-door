@@ -1,7 +1,7 @@
 // The rules of a morning. No DOM in here, so it can be tested on its own.
 
 export const WAKE = 7 * 60; // Monday's alarm, in minutes after midnight
-export const ALARMS = [6 * 60 + 40, 7 * 60 + 20]; // the earliest and latest you can set for Tuesday
+export const ALARMS = [6 * 60 + 40, 7 * 60 + 20]; // the earliest and latest you can set
 export const LEAVE_BY = 7 * 60 + 40;
 export const MINUTES_PER_SECOND = 0.25; // 40 game minutes last 160 real seconds
 export const SNOOZE_MINUTES = 6;
@@ -9,41 +9,52 @@ export const MAX_SNOOZES = 4;
 export const PANCAKE = { good: 5, burnt: 8 }; // seconds of heat per side
 export const SIBLING = { enters: WAKE + 7, stays: 13 };
 
+// What each day asks for. After the last one the list starts over, so there is always a next day.
+const OUTSIDE = { rain: 'in the rain?', hot: 'in this heat?', cold: 'in this cold?' };
 export const DAYS = [
-  { name: 'Monday', weather: 'rain', vibe: 'smart', sky: 'Raining', plan: 'Class presentation', outside: 'in the rain?', event: 'for a presentation?' },
-  { name: 'Tuesday', weather: 'hot', vibe: 'comfy', sky: 'Really hot', plan: 'PE, then a long day', outside: 'in this heat?', event: 'on PE day?' },
+  { weather: 'rain', vibe: 'smart', sky: 'Raining', plan: 'Class presentation', event: 'for a presentation?' },
+  { weather: 'hot', vibe: 'comfy', sky: 'Really hot', plan: 'PE, then a long day', event: 'on PE day?' },
+  { weather: 'cold', vibe: 'comfy', sky: 'Freezing', plan: 'Field trip', event: 'on a field trip?' },
+  { weather: 'hot', vibe: 'smart', sky: 'Sunny and hot', plan: 'Picture day', event: 'on picture day?' },
+  { weather: 'rain', vibe: 'fun', sky: 'Raining', plan: 'Spirit day, dress wild', event: 'on spirit day?' },
+  { weather: 'cold', vibe: 'smart', sky: 'Cold', plan: 'Debate finals', event: 'at debate finals?' },
+  { weather: 'hot', vibe: 'fun', sky: 'Really hot', plan: 'Class party', event: 'at a party?' },
+  { weather: 'rain', vibe: 'comfy', sky: 'Pouring', plan: 'Movie day in class', event: 'on movie day?' },
 ];
+const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+/** School day number `n`, counting from 0. `eve` is the night before it. */
+export const dayOf = (n) => { const day = DAYS[n % DAYS.length]; return { ...day, name: WEEK[n % 5], eve: n % 5 ? WEEK[n % 5 - 1] : 'Sunday', outside: OUTSIDE[day.weather] }; };
 
 // `weather` and `vibe` list the days a piece works for.
 export const CLOTHES = {
   tee: { name: 'a t-shirt', slot: 'top', weather: ['hot', 'rain'], vibe: ['comfy'] },
   shirt: { name: 'a button-up', slot: 'top', weather: ['hot', 'rain'], vibe: ['smart'] },
-  hoodie: { name: 'a hoodie', slot: 'top', weather: ['rain'], vibe: ['comfy'] },
-  sweater: { name: 'a sweater', slot: 'top', weather: [], vibe: ['smart'] },
+  hoodie: { name: 'a hoodie', slot: 'top', weather: ['rain', 'cold'], vibe: ['comfy'] },
+  sweater: { name: 'a sweater', slot: 'top', weather: ['cold'], vibe: ['smart'] },
   floral: { name: 'a beach shirt', slot: 'top', weather: ['hot', 'rain'], vibe: ['fun'] },
   tank: { name: 'a tank top', slot: 'top', weather: ['hot'], vibe: ['comfy'] },
   striped: { name: 'a striped tee', slot: 'top', weather: ['hot', 'rain'], vibe: ['comfy'] },
   jersey: { name: 'a jersey', slot: 'top', weather: ['hot'], vibe: ['comfy'] },
   polo: { name: 'a polo', slot: 'top', weather: ['hot'], vibe: ['smart'] },
-  cardigan: { name: 'a cardigan', slot: 'top', weather: ['rain'], vibe: ['smart'] },
+  cardigan: { name: 'a cardigan', slot: 'top', weather: ['rain', 'cold'], vibe: ['smart'] },
   raincoat: { name: 'a raincoat', slot: 'top', weather: ['rain'], vibe: ['comfy'] },
   party: { name: 'a party top', slot: 'top', weather: [], vibe: ['fun'] },
   shorts: { name: 'shorts', slot: 'bottom', weather: ['hot'], vibe: ['comfy'] },
-  trousers: { name: 'dress pants', slot: 'bottom', weather: ['rain'], vibe: ['smart'] },
-  jeans: { name: 'jeans', slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
-  sweats: { name: 'sweatpants', slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
+  trousers: { name: 'dress pants', slot: 'bottom', weather: ['rain', 'cold'], vibe: ['smart'] },
+  jeans: { name: 'jeans', slot: 'bottom', weather: ['rain', 'cold'], vibe: ['comfy'] },
+  sweats: { name: 'sweatpants', slot: 'bottom', weather: ['rain', 'cold'], vibe: ['comfy'] },
   linen: { name: 'linen pants', slot: 'bottom', weather: ['hot'], vibe: ['smart'] },
-  skirt: { name: 'a skirt', slot: 'bottom', weather: ['hot'], vibe: ['smart', 'comfy'] },
-  cargo: { name: 'cargo pants', slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
-  plaid: { name: 'plaid pants', slot: 'bottom', weather: ['rain'], vibe: ['fun'] },
+  skirt: { name: 'a skirt', slot: 'bottom', weather: ['hot'], vibe: ['smart', 'comfy', 'fun'] },
+  cargo: { name: 'cargo pants', slot: 'bottom', weather: ['rain', 'cold'], vibe: ['comfy'] },
+  plaid: { name: 'plaid pants', slot: 'bottom', weather: ['rain', 'cold'], vibe: ['fun'] },
   pajamas: { name: 'pajama pants', slot: 'bottom', weather: [], vibe: [] },
   sneakers: { name: 'sneakers', slot: 'shoes', weather: ['hot'], vibe: ['comfy'] },
   loafers: { name: 'loafers', slot: 'shoes', weather: ['hot'], vibe: ['smart'] },
   wellies: { name: 'rain boots', slot: 'shoes', weather: ['rain'], vibe: ['comfy'] },
   slides: { name: 'slides', slot: 'shoes', weather: ['hot'], vibe: [] },
-  hightops: { name: 'high tops', slot: 'shoes', weather: ['hot'], vibe: ['comfy'] },
-  boots: { name: 'boots', slot: 'shoes', weather: ['rain'], vibe: ['smart'] },
-  clogs: { name: 'clogs', slot: 'shoes', weather: ['hot', 'rain'], vibe: ['comfy'] },
+  hightops: { name: 'high tops', slot: 'shoes', weather: ['hot', 'cold'], vibe: ['comfy'] },
+  boots: { name: 'boots', slot: 'shoes', weather: ['rain', 'cold'], vibe: ['smart'] },
+  clogs: { name: 'clogs', slot: 'shoes', weather: ['hot', 'rain'], vibe: ['comfy', 'fun'] },
   flats: { name: 'flats', slot: 'shoes', weather: ['hot'], vibe: ['smart'] },
   slippers: { name: 'bunny slippers', slot: 'shoes', weather: [], vibe: [] },
 };
@@ -106,7 +117,7 @@ export function newMorning(dayIndex, prep = [], bed = bedtime(prep), alarm = WAK
     alarm,
     forced: snoozes, // snoozes you don't get a say in
     groggy,
-    day: DAYS[dayIndex],
+    day: dayOf(dayIndex),
     prep: [...prep],
     clock: alarm,
     snoozes: 0,

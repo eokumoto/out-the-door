@@ -38,12 +38,12 @@ export function home(canContinue) {
 }
 
 export const howTo = () => scene(`${flat(0, 0, 1600, 900, 'var(--accent)')}${big('How to play', 800, 140, 110)}
-  ${[['Walk', isTouch() ? 'Use the joystick' : 'WASD or arrow keys'], ['Do things', isTouch() ? 'Tap when you’re close' : 'Click when you’re close'], ['Watch the clock', 'Leave by 7:40'], ['Prep at night', 'Make Tuesday easier']].map(([a, b], i) => `<rect x="${60 + i * 380}" y="210" width="340" height="470" rx="34" fill="#fffaf0" ${S}/>${text(a, 230 + i * 380, 590, 40)}${text(b, 230 + i * 380, 638, 28, { w: 500 })}`).join('')}
+  ${[['Walk', isTouch() ? 'Use the joystick' : 'WASD or arrow keys'], ['Do things', isTouch() ? 'Tap when you’re close' : 'Click when you’re close'], ['Watch the clock', 'Leave by 7:40'], ['Prep at night', 'Make tomorrow easier']].map(([a, b], i) => `<rect x="${60 + i * 380}" y="210" width="340" height="470" rx="34" fill="#fffaf0" ${S}/>${text(a, 230 + i * 380, 590, 40)}${text(b, 230 + i * 380, 638, 28, { w: 500 })}`).join('')}
   ${at(person({ top: 'hoodie', bottom: 'jeans', shoes: 'sneakers' }), 230, 520, 0.36)}${line('M110 400 H70 l20 -20 M70 400 l20 20', INK, 10)}${line('M350 400 H390 l-20 -20 M390 400 l-20 20', INK, 10)}
   <circle cx="610" cy="380" r="120" fill="${YELLOW}"/>${sockAt('dotBlue', 590, 372, 1)}${sockAt('dotBlue', 640, 400, 1)}
   <circle cx="990" cy="380" r="112" fill="#fff" ${S}/>${line('M990 380 V304', INK, 14)}${line('M990 380 L944 424', '#f0322b', 14)}${dot(990, 380, 12, INK)}
   <circle cx="1370" cy="380" r="112" fill="${NIGHT}" ${S}/><path d="M1400 306 a80 80 0 1 0 44 118 a66 66 0 0 1 -44 -118 Z" fill="${YELLOW}"/>${dot(1420, 350, 7, '#fff')}
-  ${button('Got it', 'ok', 800, 790, 300, { fill: YELLOW, size: 54, h: 110 })}`, { label: 'How to play. Walk with WASD or arrow keys. Click things when you are close. Leave by 7:40. After Monday you get ready for Tuesday.' });
+  ${button('Got it', 'ok', 800, 790, 300, { fill: YELLOW, size: 54, h: 110 })}`, { label: 'How to play. Walk with WASD or arrow keys. Click things when you are close. Leave by 7:40. Every night you get ready for the next day.' });
 
 // Plays panels one after another. Click anywhere to jump to the next one, Skip to leave them all.
 async function panels(list) {
@@ -102,9 +102,9 @@ export const lockIn = (late) => panels([
 
 const icon = (name, x, y, size) => ICONS[name].replace('width="100%" height="100%"', `x="${x}" y="${y}" width="${size}" height="${size}"`);
 const TIMES = ['', 'once', 'twice', 'three times'];
-/** Monday night: pick your prep and set the alarm. Sleep is what's left in between. */
-export async function night(before = [], alarmBefore = WAKE) {
-  const picked = new Set(before), icons = { clothes: 'clothes', socks: 'socks', breakfast: 'food', keys: 'keys', shower: 'shower' };
+/** The night before `day`: pick your prep and set the alarm. Sleep is what's left in between. */
+export async function night(day, alarmBefore = WAKE) {
+  const picked = new Set(), icons = { clothes: 'clothes', socks: 'socks', breakfast: 'food', keys: 'keys', shower: 'shower' };
   let alarm = alarmBefore;
   const card = ([id, p], i) => {
     const x = 90 + (i % 3) * 480, y = 200 + Math.floor(i / 3) * 176, on = picked.has(id);
@@ -121,9 +121,9 @@ export async function night(before = [], alarmBefore = WAKE) {
       ${text(groggy ? `Not enough sleep. No snoozing, but you’ll be slow until ${formatTime(alarm + groggy)}.` : snoozes ? `Not enough sleep. You’ll snooze ${TIMES[snoozes]}, like it or not.` : 'Enough sleep. Getting up will be easy.', 90, 812, 34, { fill: colour, anchor: 'start', w: 500 })}`;
   };
   const move = (by) => (_, s) => { play('click'); alarm = clamp(alarm + by, ...ALARMS); s.draw(); };
-  await scene(() => `${flat(0, 0, 1600, 900, NIGHT)}<circle cx="1470" cy="96" r="58" fill="${YELLOW}"/>${big('Get ready for Tuesday', 650, 106, 86)}${text('It’s Monday night. Do some of it now, or get more sleep?', 90, 168, 34, { fill: '#fff', anchor: 'start', w: 500 })}
+  await scene(() => `${flat(0, 0, 1600, 900, NIGHT)}<circle cx="1470" cy="96" r="58" fill="${YELLOW}"/>${big(`Get ready for ${day.name}`, 650, 106, 86)}${text(`It’s ${day.eve} night. Tomorrow: ${day.sky.toLowerCase()}. ${day.plan}.`, 90, 168, 34, { fill: '#fff', anchor: 'start', w: 500 })}
     ${Object.entries(PREP).map(card).join('')}${plan()}${button('Go to sleep', 'sleep', 1330, 806, 360, { fill: YELLOW, size: 50, h: 108 })}`,
-  { label: 'Monday night. Everything you get ready makes bedtime later. Set your alarm and aim for 8 hours of sleep.', on: {
+  { label: `${day.eve} night. Everything you get ready makes bedtime later. Set your alarm and aim for 8 hours of sleep.`, on: {
     pick(el, s) {
       const { id } = el.dataset;
       play('click');
@@ -135,13 +135,14 @@ export async function night(before = [], alarmBefore = WAKE) {
   return { prep: [...picked], alarm };
 }
 
-export function endingScene(id, before, after, look) {
-  const [title, words] = ENDINGS[id], gained = Math.floor(before.clock) - Math.floor(after.clock);
-  play(isLate(after) || after.overslept ? 'bad' : 'good');
+export function endingScene({ id, yesterday, today: { m, look }, streak }) {
+  const [title, words] = ENDINGS[id], before = yesterday.m, gained = Math.floor(before.clock) - Math.floor(m.clock);
+  const cheer = streak > 1 ? `On time ${streak} days in a row!` : gained > 0 ? `${gained} minute${gained === 1 ? '' : 's'} earlier than ${before.day.name}` : '';
+  play(isLate(m) || m.overslept ? 'bad' : 'good');
   return scene(`${rays(420, 450, 'var(--tile)', 'var(--tileB)')}${at(person(look), 320, 860, 0.92)}${big(title, 1040, 130, title.length > 17 ? 84 : 110)}${text(words, 1040, 188, 34)}
-    ${receiptArt(570, 240, before.day.name, rowsOf(before, 6), footer(before), { turn: -3, k: 0.86, good: !isLate(before) })}${receiptArt(1090, 230, after.day.name, rowsOf(after, 6), footer(after), { turn: 3, k: 0.86, good: !isLate(after) })}
-    ${gained > 0 ? `<g class="pop">${bubble(`${gained} minute${gained === 1 ? '' : 's'} back, thanks to last night`, 1040, 745, 800, 40)}</g>` : ''}
-    ${button('Change last night', 'redo', 790, 840, 420, { fill: YELLOW, size: 42, h: 88 })}${button('Play again', 'again', 1150, 840, 260, { size: 40, h: 88 })}${button('Endings', 'endings', 1420, 840, 230, { size: 40, h: 88 })}`, { label: `Ending: ${title}. ${words}` });
+    ${receiptArt(570, 240, before.day.name, rowsOf(before, 6), footer(before), { turn: -3, k: 0.86, good: !isLate(before) })}${receiptArt(1090, 230, m.day.name, rowsOf(m, 6), footer(m), { turn: 3, k: 0.86, good: !isLate(m) })}
+    ${cheer ? `<g class="pop">${bubble(cheer, 1040, 745, 700, 42)}</g>` : ''}
+    ${button('Next day', 'next', 920, 840, 420, { fill: YELLOW, size: 48, h: 92 })}${button('Endings', 'endings', 1290, 840, 250, { size: 40, h: 88 })}`, { label: `${m.day.name}: ${title}. ${words} ${cheer}` });
 }
 
 const ENDING_LOOKS = {

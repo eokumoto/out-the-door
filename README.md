@@ -4,9 +4,9 @@ A small browser game about being late in the morning.
 
 **Play it:** https://out-the-door-beta.vercel.app
 
-It's Monday. You went to bed too late, so your hand hits snooze by itself. You can't decide what to wear, the socks are in a giant pile, someone is in the bathroom, and the toast is burning. You have to be out the door by 7:40.
+It's Monday. You went to bed too late, so your hand hits snooze by itself. You can't decide what to wear, the socks are in a giant pile, your keys are gone, someone is in the bathroom, and the pancake is burning. You have to be out the door by 7:40.
 
-Afterwards you get a receipt that shows where every minute went. Then you lock in: you get 30 minutes on Monday night to spend on things like laying out clothes or pairing socks, and you try the same morning again on Tuesday.
+Afterwards you get a receipt that shows where every minute went. Then you lock in. Every night you choose what to get ready and when your alarm goes off, and both cost sleep. The next morning has new weather, new plans and new clothes to pick, and the days keep coming.
 
 **The problem:** being late rarely comes from one big thing. It's a lot of small ones, and most of them were decided the night before.
 **How the game deals with it:** it makes you feel that on Monday, shows you the numbers, and lets you fix it the night before.
@@ -17,11 +17,11 @@ Afterwards you get a receipt that shows where every minute went. Then you lock i
 | --- | --- | --- |
 | Walk, use the stairs | WASD or arrow keys | Joystick |
 | Do things | Click when you're close | Tap when you're close |
-| Socks, teeth, hair, eyeliner | Drag | Drag |
+| Socks, teeth, hair, shower, batter, makeup | Drag | Drag |
 
 **Home** saves your place, and **Continue** picks it up again.
 
-Everything is optional. People at school will notice, though. There are 10 endings.
+Everything is optional. People at school will notice, though. There are 10 endings. Makeup can be switched off where you make your character.
 
 ## Run it
 
@@ -36,7 +36,7 @@ With `npm run dev` running and Google Chrome installed (set `CHROME` to its path
 
 ```sh
 mkdir -p shots
-node tools/playtest.mjs    # both days, with mouse and keyboard
+node tools/playtest.mjs    # five days, with mouse and keyboard
 node tools/phonetest.mjs   # touch only, phone held sideways and upright
 ```
 
@@ -47,7 +47,7 @@ Plain JavaScript and [Vite](https://vite.dev), with no game engine. All the art 
 - `src/rules.js`: the clock, snoozing, receipt, reactions and endings, with no drawing in it
 - `src/world.js`: the house, walking, the camera and the joystick
 - `src/morning.js`: what you can do in each room
-- `src/tasks/`: alarm, clothes, socks, teeth, hair, eyeliner and phone
+- `src/tasks/`: alarm, clothes, socks, teeth, hair, shower, breakfast, makeup and phone
 - `src/film.js`: the opening film
 - `src/screens.js`: home, school scenes, receipt, night and endings
 - `src/art/`: people, clothes, socks and rooms
