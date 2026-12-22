@@ -23,8 +23,8 @@ async function phone(name, width, height) {
   };
   await page.goto(url); await page.waitForSelector('[data-do=start]'); await page.waitForTimeout(400); await shot('home');
   await tap('[data-do=start] .face'); await page.waitForTimeout(400); await tap('[data-do=skip] .face'); await page.waitForSelector('[data-do=up]');
-  for (const end = Date.now() + 20000; Date.now() < end && await page.locator('[data-do=up]').count();) { await tap('[data-do=up] .face').catch(() => {}); await page.waitForTimeout(20); }
-  check(!await page.locator('[data-do=up]').count(), 'getting out of bed'); await page.waitForTimeout(400); await shot('house');
+  let taps = 0; for (const end = Date.now() + 20000; Date.now() < end && await page.locator('[data-do=up]').count();) { await tap('[data-do=up] .face').catch(() => {}); taps += 1; await page.waitForTimeout(2300); }
+  check(!await page.locator('[data-do=up]').count() && taps === 3, `getting up on the third tap after a late night (took ${taps})`); await page.waitForTimeout(400); await shot('house');
   await push(1, 0, (p) => p.x > 690); await tap('.near [data-use=clothes]'); await page.waitForTimeout(400);
   await tap('[data-do=take][data-id=boots] > rect'); check(await page.evaluate(() => game.m.outfit.shoes === 'boots'), 'tapping clothes'); await shot('clothes'); await tap('[data-do=done] .face');
   await push(1, 0, (p) => p.x > 1500); await page.waitForTimeout(100);

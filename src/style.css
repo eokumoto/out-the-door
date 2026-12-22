@@ -25,6 +25,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sock { cursor: grab; }
 .pop { animation: pop .45s cubic-bezier(.3, 1.7, .5, 1) backwards; transform-box: fill-box; transform-origin: center; }
 .doubt { transform-box: fill-box; transform-origin: center; }
+.panel > .btn:first-child { animation: push 3s ease-out backwards; transform-origin: 800px 450px; }
+@keyframes push { from { transform: scale(1); } to { transform: scale(1.06); } }
 .peek { animation: peek .9s ease-out backwards; }
 .print { animation: print 1.1s steps(14) backwards; }
 .pulse { animation: pulse 1s infinite alternate; transform-box: fill-box; transform-origin: center; }

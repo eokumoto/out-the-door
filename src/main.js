@@ -39,10 +39,12 @@ async function start() {
     remember(ending(monday.m));
     await receiptScene(monday.m, monday.look);
     await lockIn(isLate(monday.m));
-    const tuesday = await day(world, 1, await night());
-    const id = ending(tuesday.m);
-    remember(id);
-    next = await endingScene(id, monday.m, tuesday.m, tuesday.look);
+    do { // "Change last night" goes back to Monday night and tries Tuesday again
+      const tuesday = await day(world, 1, await night());
+      const id = ending(tuesday.m);
+      remember(id);
+      next = await endingScene(id, monday.m, tuesday.m, tuesday.look);
+    } while (next === 'redo');
   }
 }
 start();
