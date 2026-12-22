@@ -130,6 +130,19 @@ export function createWorld({ onUse, onOpen }) {
     setCupboards(all, inFront = '') {
       cupboards.innerHTML = still(Object.entries(all).map(([id, { box: [x, y, w, h], story }]) => `<rect data-open="${id}" data-x="${x + w / 2}" data-story="${story}" x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 16}" rx="14"/>`).join('') + inFront);
     },
+    // A speech bubble over someone's head
+    talk(x, story, words, side = '') {
+      const el = document.createElement('div');
+      el.className = `talk ${side}`;
+      el.innerHTML = '<p></p>';
+      el.firstChild.textContent = words;
+      people.append(el);
+      place(el, x, FLOOR_Y[story] - 375);
+      const view = $('stage').getBoundingClientRect(), mid = el.getBoundingClientRect().left, half = el.firstChild.offsetWidth / 2 + 8;
+      const by = Math.max(view.left + half - mid, Math.min(0, view.right - half - mid)); // stay on the screen
+      el.style.setProperty('--by', px(by));
+      setTimeout(() => el.remove(), 2400);
+    },
     inReach: (x, story) => player.stair === null && player.story === story && Math.abs(player.x - x) < CUPBOARD_REACH,
     fx(art) { fx.innerHTML = still(art); },
     dress(look) { you.set(look); },

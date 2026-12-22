@@ -5,7 +5,7 @@ import { createWorld } from './world.js';
 import { lookOf, playMorning } from './morning.js';
 import { applyMe, me, endingScene, gallery, home, howTo, lockIn, night, receiptScene, schoolScene } from './screens.js';
 import { introFilm } from './film.js';
-import { WAKE, dayOf, ending, isLate } from './rules.js';
+import { WAKE, dayOf, ending, goodDay, isLate } from './rules.js';
 import { $, isTouch, load, save } from './ui.js';
 import { isMuted, music, toggleMute, unlock } from './sound.js';
 
@@ -64,7 +64,7 @@ const STEPS = {
   async monday() {
     const today = await day(0, []);
     remember(ending(today.m));
-    goTo('receipt', { today, streak: isLate(today.m) ? 0 : 1 });
+    goTo('receipt', { today, streak: goodDay(today.m) ? 1 : 0 });
     music('home');
     if (!today.m.overslept) await schoolScene(today.m, today.look);
   },
@@ -81,7 +81,7 @@ const STEPS = {
   async morning() {
     const today = await day(story.n, story.prep, story.alarm), id = ending(today.m);
     remember(id);
-    goTo('ending', { yesterday: story.today, today, id, streak: isLate(today.m) ? 0 : story.streak + 1 });
+    goTo('ending', { yesterday: story.today, today, id, streak: goodDay(today.m) ? story.streak + 1 : 0, streakWas: story.streak });
     music('home');
     if (!today.m.overslept) await schoolScene(today.m, today.look);
   },

@@ -3,7 +3,7 @@ import { line, shape, INK } from './art/people.js';
 import { keys as keysArt, puff, toast as toastArt } from './art/kit.js';
 import { opened } from './art/cupboards.js';
 import { FLOOR_Y } from './art/townhouse.js';
-import { CUPBOARDS, DONE, GROGGY, LEAVE_BY, MINUTES_PER_SECOND, SIBLING, WAKE, LAST_NIGHT, BEDTIME, formatTime, isGroggy, newMorning, pace, randomCupboard, spend, toastState } from './rules.js';
+import { CUPBOARDS, DONE, GROGGY, LEAVE_BY, MINUTES_PER_SECOND, SIBLING, WAKE, LAST_NIGHT, bedtime, formatTime, isGroggy, newMorning, pace, randomCupboard, spend, toastState } from './rules.js';
 import { BATHROOM_DOOR } from './world.js';
 import { $, isPaused, pick, say } from './ui.js';
 import { music, play } from './sound.js';
@@ -28,11 +28,12 @@ export const lookOf = (m) => ({ ...m.outfit, socks: m.socks, liner: m.liner, blu
  */
 export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup: wearsMakeup = true, saved = null, keep, onStart }) {
   return new Promise((finish) => {
-    const m = saved?.m ?? newMorning(dayIndex, prep, dayIndex === 0 ? LAST_NIGHT : BEDTIME, wake);
+    const m = saved?.m ?? newMorning(dayIndex, prep, dayIndex === 0 ? LAST_NIGHT : bedtime(prep), wake);
     if (!(m.keysAt in CUPBOARDS)) Object.assign(m, { keysAt: randomCupboard(), looked: [] }); // saved before cupboards opened
     if (!wearsMakeup) Object.assign(m, { liner: ['none', 'none'], blush: 0, lips: false });
+    m.makeup = wearsMakeup;
     const madeUp = () => m.liner[0] !== 'none' || m.blush > 0 || m.lips;
-    let busy = true, over = false, scrolling = false, toastAt = saved?.toastAt ?? null, toastWas = '', sleepy = false, todoWas = '', spotKey = '', knocks = 0, last = performance.now();
+    let busy = true, over = false, scrolling = false, toastAt = saved?.toastAt ?? null, toastWas = '', sleepy = false, todoWas = '', spotKey = '', knocks = 0, talking, last = performance.now();
     let leaves = saved?.leaves ?? SIBLING.enters + SIBLING.stays, buzzAt = m.clock + 9 + Math.random() * 3, buzzLeft = 0, left = saved?.left ?? false;
     const sister = world.doll({ top: 'tank', bottom: 'shorts', armUp: true, style: 'buns' });
     sister.x = 1240; sister.y = FLOOR_Y[0];
@@ -54,15 +55,24 @@ export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup:
       last = performance.now();
     };
 
+    // Your own words, in a bubble over your head. The buttons there step aside for a moment.
+    const talk = (words) => {
+      world.talk(world.player.x, world.player.story, words);
+      $('world').classList.add('talking');
+      clearTimeout(talking);
+      talking = setTimeout(() => $('world').classList.remove('talking'), 2000);
+    };
     const USE = {
       clothes: () => run(TASKS.clothes), teeth: () => run(TASKS.teeth), hair: () => run(TASKS.hair), makeup: () => run(TASKS.makeup), socks: () => run(TASKS.socks),
       shower: () => run(TASKS.shower), breakfast: () => run(TASKS.breakfast),
       knock() {
         knocks += 1; leaves -= 2.5; play('knock');
-        say(['“HURRY UP!”  “I JUST GOT IN HERE!”', '“HURRY UP!!”  “OKAY, OKAY!”', '“PLEASE!!!”  “You’re so dramatic.”'][Math.min(2, knocks - 1)], 2.6);
+const [mine, hers] = [['HURRY UP!', 'I JUST GOT IN HERE!'], ['HURRY UP!!', 'OKAY, OKAY!'], ['PLEASE!!!', 'You’re so dramatic.']][Math.min(2, knocks - 1)];
+        talk(mine);
+        setTimeout(() => { if (!over) world.talk(sister.x, 0, hers, Math.abs(sister.x - world.player.x) < 420 ? 'close' : ''); }, 800);
       },
-      leaveHer() { say('Fine. Something else first.'); world.player.x -= 40; world.player.face = -1; },
-      banana() { m.ate = 'banana'; game.spend('food', 0.5); play('pop'); say('Gone in three bites. You’ll be hungry again by ten.', 3); },
+      leaveHer() { talk('Fine.'); world.player.x -= 40; world.player.face = -1; },
+      banana() { m.ate = 'banana'; game.spend('food', 0.5); play('pop'); say('Gone in three bites.', 3); },
       cook() { toastAt = m.clock; game.spend('food', 0.5); play('click'); say('Go do something else. Listen for the pop.', 3); },
       eat() { m.ate = toastState(m, toastAt) === 'burnt' ? 'burnt' : 'toast'; toastAt = null; game.spend('food', 1.5); play(m.ate === 'burnt' ? 'bad' : 'good'); say(m.ate === 'burnt' ? 'Crunchy. Mostly charcoal.' : 'Warm toast. Things are okay.'); },
       toss() { toastAt = null; play('toss'); say('Into the bin.'); },
@@ -101,7 +111,7 @@ export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup:
       else if (m.shower < DONE) list.push({ id: 'shower', icon: 'shower', x: 2215, story: 0, h: 400, actions: [['shower', 'Take a shower']] });
       if (!occupied()) list.push({ id: 'sink', icon: m.teeth < DONE ? 'teeth' : m.hair < DONE ? 'hair' : 'makeup', x: 1800, story: 0, h: 400, done: m.teeth >= DONE && m.hair >= DONE && (madeUp() || !wearsMakeup), actions: [...(m.teeth < DONE ? [['teeth', 'Brush teeth']] : []), ...(m.hair < DONE ? [['hair', 'Brush hair']] : []), ...(wearsMakeup ? [['makeup', madeUp() ? 'Redo makeup' : 'Makeup']] : [])] });
       const t = toastState(m, toastAt);
-      if (!m.ate && t === 'empty') list.push({ id: 'breakfast', icon: 'food', x: 560, story: 1, h: 430, actions: [['breakfast', 'Pancake', 'slow, then you’re faster'], ['cook', 'Toast', 'cooks while you’re busy'], ['banana', 'Banana', 'instant, hungry later']] });
+      if (!m.ate && t === 'empty') list.push({ id: 'breakfast', icon: 'food', x: 560, story: 1, h: 430, actions: [['breakfast', 'Pancake', 'slow, big energy'], ['cook', 'Toast', 'cooks by itself, some energy'], ['banana', 'Banana', 'instant, no energy']] });
       else if (!m.ate && t !== 'cooking') list.push({ id: 'toaster', icon: 'toast', x: 272, story: 1, h: 430, actions: t === 'ready' ? [['eat', 'Eat toast']] : [['eat', 'Eat it anyway'], ['toss', 'Throw it out']] });
       if (!m.keys && prep.includes('keys')) list.push({ id: 'hook', icon: 'keys', x: 1872, story: 1, h: 405, actions: [['hook', 'Grab your keys']] });
       list.push({ id: 'exit', icon: 'exit', x: 2157, story: 1, h: 405, exit: true, actions: [['go', m.keys ? 'Leave' : 'Leave without keys']] });

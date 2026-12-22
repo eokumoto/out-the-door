@@ -12,7 +12,8 @@ const PATH = Array.from({ length: 21 }, (_, i) => {
     : [515 + 92 + (0.22 - u) / 0.22 * 62, 300 - 6 - (0.22 - u) / 0.22 * 50];
 });
 const mirror = ([x, y]) => [800 - x, y];
-const STEADY = 15; // how far off the dots you can be, on average, before anyone can tell
+const STEADY = 26; // how far off the dots you can be, on average. A normal wobble or stopping a bit early is fine.
+const PLENTY = 1.2, TOO_MUCH = 2; // blush: you get a warning first, and a long way to go after it
 // Distance from a point to a piece of the line, so a quick stroke counts as much as a slow one
 const toLine = (p, a, b) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
@@ -30,7 +31,7 @@ export async function makeup(m, game) {
 async function colour(m, game) {
   const cheeks = [m.blush, m.blush];
   let lips = m.lips ? 1 : 0, last = null, buzz = 0;
-  const kind = () => { const most = Math.max(...cheeks); return most > 1.5 ? 2 : most > 0.4 ? 1 : 0; };
+  const kind = () => { const most = Math.max(...cheeks); return most >= TOO_MUCH ? 2 : most > 0.4 ? 1 : 0; };
   const worn = () => lips > 0 || Math.max(...cheeks) > 0;
   const result = await scene(() => `<svg class="wide" width="1600" height="900" viewBox="0 150 800 450">${mirrorFace({ blush: cheeks, lips })}
       <g id="puff" opacity="0" pointer-events="none"><path d="M10 -10 L120 -110 L140 -88 L34 14 Z" fill="#7a3df0" stroke="${INK}" stroke-width="5"/><circle r="28" fill="#ffd1e4" stroke="${INK}" stroke-width="5"/></g>
@@ -38,7 +39,7 @@ async function colour(m, game) {
     <g id="wipe" ${worn() ? '' : 'display="none"'}>${button('Wipe it off', 'wipe', 715, 830, 290, { size: 40, h: 86 })}</g>${button('That’s enough', 'enough', 1050, 830, 330, { size: 40, h: 86 })}${button('Eyeliner', 'next', 1400, 830, 310, { fill: YELLOW, size: 46, h: 86 })}`, {
     label: 'Makeup. Rub on blush and lipstick.',
     setup(s) {
-      say('Rub the cheeks and lips. Then eyeliner.', 4);
+      say('Rub the cheeks and lips. Then eyeliner.');
       const rub = (e) => {
         const [px, py] = svgPoint(s.svg, e), x = px / 2, y = py / 2 + 150, mouth = Math.hypot(x - MOUTH[0], (y - MOUTH[1]) * 1.6) < 90;
         for (const [id, on] of [['#puff', !mouth], ['#stick2', mouth]]) { s.find(id).setAttribute('opacity', on ? 1 : 0); s.find(id).setAttribute('transform', `translate(${x} ${y})`); }
@@ -48,10 +49,11 @@ async function colour(m, game) {
         const i = CHEEKS.findIndex(([cx, cy]) => Math.hypot(x - cx, y - cy) < 80);
         if (i >= 0) {
           const was = cheeks[i];
-          cheeks[i] = Math.min(2, was + far / 700);
+          cheeks[i] = Math.min(TOO_MUCH, was + far / (was < 1 ? 700 : 4000));
           const c = s.svg.querySelectorAll('.blush')[i];
           c.setAttribute('opacity', Math.min(1, cheeks[i] * 0.6)); c.setAttribute('r', 64 + cheeks[i] * 14);
-          if (was <= 1.5 && cheeks[i] > 1.5) say('That’s a lot of blush.', 2);
+          if (was < PLENTY && cheeks[i] >= PLENTY) say('Cute! That’s plenty of blush.', 2.4);
+          if (was < TOO_MUCH && cheeks[i] === TOO_MUCH) say('Okay, that’s a lot of blush.', 2.4);
         }
         if (worn()) s.find('#wipe').removeAttribute('display');
         buzz += mouth || i >= 0 ? far : 0;
@@ -70,7 +72,8 @@ async function colour(m, game) {
 
 /** Trace a wing on each side. A tired hand shakes a little. Then leave it, even it up, or wipe it off. */
 async function eyeliner(m, game) {
-  const strokes = [[], []], err = [null, null], width = [13, 13];
+  // Coming back shows the lines you drew before
+  const { strokes, err, width } = m.drawn ?? { strokes: [[], []], err: [null, null], width: [13, 13] };
   let side = 0, pen = null, target = null, t = 0;
   const guide = () => (side ? PATH : PATH.map(mirror));
   const finished = () => err[0] !== null && err[1] !== null;
@@ -83,17 +86,20 @@ async function eyeliner(m, game) {
 
   const judge = () => {
     const g = guide(), s = strokes[side];
-    const off = g.reduce((sum, p) => sum + Math.min(...s.map((q, i) => toLine(p, s[Math.max(0, i - 1)], q))), 0) / g.length;
+    // Both ways round: is every dot near your line, and does your line stay near the dots?
+    const apart = (from, to) => from.reduce((sum, p) => sum + Math.min(...to.map((q, i) => toLine(p, to[Math.max(0, i - 1)], q))), 0) / from.length;
+    const off = Math.max(apart(g, s), apart(s, g));
     err[side] = off;
     m.liner[side] = off < STEADY ? 'clean' : 'wild';
-    play(off < STEADY ? 'good' : 'bad');
-    say(off < STEADY ? 'Ooh. Steady.' : 'That is… bigger than the other one.', 2);
+    play('good');
+    const other = m.liner[1 - side], both = err[1 - side] !== null;
+    say(both && other !== m.liner[side] ? 'Hm. They don’t match.' : off < STEADY ? (both ? 'Ooh. That looks good.' : 'Ooh. Steady.') : 'Bold. I like it.', 2);
     side = err[0] === null ? 0 : 1;
   };
   const result = await scene(art, {
     label: 'Eyeliner',
     setup(s) {
-      say('Hold and trace the dots on each side.', 4);
+      if (!finished()) say('Hold and trace the dots on each side.');
       const at = (e) => { const [x, y] = svgPoint(s.svg, e); return [x / 2, y / 2 + 70]; };
       s.svg.addEventListener('pointerdown', (e) => {
         if (finished() || e.target.closest('[data-do]')) return;
@@ -148,4 +154,5 @@ async function eyeliner(m, game) {
     },
   });
   if (result === 'none') m.liner = ['none', 'none'];
+  m.drawn = result === 'done' ? { strokes: strokes.map((s) => s.map((p) => p.map(Math.round))), err, width } : null;
 }

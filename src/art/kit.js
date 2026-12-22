@@ -26,6 +26,6 @@ export function receiptArt(x, y, day, rows, foot, { turn = 0, good = false, k = 
   const zig = Array.from({ length: 13 }, (_, i) => `l-20 ${i % 2 ? 24 : -24} l-20 ${i % 2 ? -24 : 24}`).join(' ');
   return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><path d="M0 0 H520 V${end + 58} ${zig} Z" fill="#fffdf7" ${S}/>
     <text x="260" y="76" text-anchor="middle" font-family="Bagel Fat One" font-size="58" fill="${INK}">${day}</text>
-    ${rows.map(([a, b], i) => text(a, 36, 140 + i * 58, 31, { anchor: 'start', w: 500 }) + text(b, 484, 140 + i * 58, 31, { anchor: 'end' }) + `<path d="M36 ${155 + i * 58} H484" stroke="#cfc6d8" stroke-width="4" stroke-dasharray="12 9"/>`).join('')}
-    <text x="36" y="${end + 4}" font-family="Bagel Fat One" font-size="42" fill="${colour}">${foot[0]}</text><text x="484" y="${end + 4}" text-anchor="end" font-family="Bagel Fat One" font-size="42" fill="${colour}">${foot[1]}</text></g>`;
+    ${rows.map(([a, b, fill = INK], i) => text(a, 36, 140 + i * 58, 31, { anchor: 'start', w: fill === INK ? 500 : 800, fill }) + text(b, 484, 140 + i * 58, 31, { anchor: 'end', fill }) + `<path d="M36 ${155 + i * 58} H484" stroke="#cfc6d8" stroke-width="4" stroke-dasharray="12 9"/>`).join('')}
+    <text x="36" y="${end + 4}" font-family="Bagel Fat One" font-size="37" fill="${colour}">${foot[0]}</text><text x="484" y="${end + 4}" text-anchor="end" font-family="Bagel Fat One" font-size="37" fill="${colour}">${foot[1]}</text></g>`;
 }

@@ -9,7 +9,8 @@ const MID = { x: 610, y: 500 };
 
 /** A deep pile with exactly two of every style. The first is near the top, its twin is buried far away. */
 export async function socks(m, game) {
-  const styles = shuffle(STYLES).slice(0, m.prep.includes('socks') ? 9 : STYLES.length), size = styles.length;
+  const before = [...m.socks], mine = new Set(before), others = shuffle(STYLES.filter((id) => !mine.has(id)));
+  const styles = shuffle([...mine, ...others].slice(0, m.prep.includes('socks') ? 9 : STYLES.length)), size = styles.length;
   const buried = shuffle(styles), angleOf = {};
   const lay = (id, i, top) => {
     // Twins start on opposite sides of the pile, turned different ways.
@@ -19,12 +20,14 @@ export async function socks(m, game) {
   };
   const upper = styles.map((id, i) => lay(id, i, true));
   const pile = [...buried.map((id, i) => lay(id, i, false)), ...upper]; // drawn in order, so the first are at the bottom
+  // What you already have on stays on your feet, so coming back here never costs you a pair.
   const worn = [null, null];
+  before.forEach((id, foot) => { const i = pile.findLastIndex((p, k) => p.id === id && !worn.includes(k)); worn[foot] = i; Object.assign(pile[i], { x: FEET[foot].x, y: FEET[foot].y }); });
   let drag = null;
   const art = () => `${flat(0, 0, 1600, 900, 'var(--floor)')}<ellipse cx="610" cy="500" rx="640" ry="400" fill="var(--floorB)"/>${flat(1220, 0, 380, 900, 'var(--wall)')}
     ${FEET.map((f, i) => `<circle cx="${f.x}" cy="${f.y}" r="142" fill="#fff" opacity=".5"/><circle cx="${f.x}" cy="${f.y}" r="142" fill="none" ${S} stroke-dasharray="4 20"/>${text(i ? 'Right foot' : 'Left foot', f.x, f.y + 10, 30)}`).join('')}
     <g id="pile">${pile.map((p, i) => `<g class="sock" data-i="${i}">${sockAt(p.id, 0, 0, 1.12, p.turn)}</g>`).join('')}</g>
-    ${button('Give up', 'odd', 1410, 800, 300, { fill: YELLOW, size: 42 })}`;
+    ${button(before.length ? 'Keep these' : 'Give up', 'odd', 1410, 800, 300, { fill: YELLOW, size: 42 })}`;
   const result = await scene(art, {
     label: `Sock pile. ${size} styles, two of each. Drag two matching socks onto your feet.`,
     setup(s) {
@@ -32,6 +35,7 @@ export async function socks(m, game) {
       const els = [...s.svg.querySelectorAll('.sock')], heap = s.find('#pile');
       const put = (i) => els[i].setAttribute('transform', `translate(${pile[i].x} ${pile[i].y})`);
       pile.forEach((_, i) => put(i));
+      worn.forEach((i) => { if (i !== null) heap.append(els[i]); });
       const slide = (i, x, y, after) => {
         const p = pile[i], from = [p.x, p.y], start = performance.now();
         const fly = (now) => {
@@ -85,7 +89,7 @@ export async function socks(m, game) {
     },
     tick(dt) { game.time(dt, 'socks'); },
   });
-  const spare = shuffle(styles), on = worn.map((i) => (i === null ? null : pile[i].id));
+  const spare = shuffle(styles), on = worn.map((i, foot) => (i === null ? before[foot] ?? null : pile[i].id));
   if (result === 'match') { m.socks = [on[0], on[0]]; }
   else { const left = on[0] ?? spare[0]; m.socks = [left, on[1] ?? spare.find((id) => id !== left)]; }
 }
