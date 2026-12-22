@@ -3,7 +3,8 @@ import '@fontsource-variable/figtree';
 import './style.css';
 import { createWorld } from './world.js';
 import { lookOf, playMorning } from './morning.js';
-import { applyMe, endingScene, gallery, home, howTo, introScene, lockIn, night, receiptScene, schoolScene } from './screens.js';
+import { applyMe, endingScene, gallery, home, howTo, lockIn, night, receiptScene, schoolScene } from './screens.js';
+import { introFilm } from './film.js';
 import { ending, isLate } from './rules.js';
 import { $, load, save } from './ui.js';
 import { isMuted, music, toggleMute, unlock } from './sound.js';
@@ -82,7 +83,7 @@ async function start() {
     if (choice === 'how') { await howTo(); continue; }
     if (choice === 'endings') { await gallery([...found]); continue; }
     $('home').hidden = false;
-    if (choice === 'start') { await introScene(); goTo('monday'); }
+    if (choice === 'start') { await introFilm(); goTo('monday'); }
     while (await STEPS[story.at]() !== 'home');
   }
 }

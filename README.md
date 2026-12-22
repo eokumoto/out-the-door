@@ -48,7 +48,8 @@ Plain JavaScript and [Vite](https://vite.dev), with no game engine. All the art 
 - `src/world.js`: the house, walking, the camera and the joystick
 - `src/morning.js`: what you can do in each room
 - `src/tasks/`: alarm, clothes, socks, teeth, hair, eyeliner and phone
-- `src/screens.js`: home, cutscenes, receipt, night and endings
+- `src/film.js`: the opening film
+- `src/screens.js`: home, school scenes, receipt, night and endings
 - `src/art/`: people, clothes, socks and rooms
 
 Fonts: Bagel Fat One and Figtree, from Fontsource.

@@ -41,7 +41,7 @@ await page.locator('[data-do=style][data-v=spiky] > rect').click();
 await tap('how'); await page.waitForTimeout(400); await shot('how'); await tap('ok');
 await page.click('[data-do=start]');
 await page.waitForTimeout(900); await shot('intro');
-const began = Date.now(); await page.waitForSelector('[data-do=up]'); console.log('intro ended by itself after', Date.now() - began + 900, 'ms');
+const began = Date.now(); await page.waitForSelector('[data-do=up]', { timeout: 20000 }); console.log('intro ended by itself after', Date.now() - began + 900, 'ms');
 await page.waitForTimeout(200); await shot('alarm');
 await wakeUp();
 console.log('awake', JSON.stringify(await state()));
