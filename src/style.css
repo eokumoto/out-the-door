@@ -105,7 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #todo li.half::before { background: linear-gradient(90deg, #ffb347 50%, #fff 50%); }
 /* While you're busy with something, only the clock stays on screen */
 .busy #todo { display: none !important; }
-.busy #say { bottom: auto; top: 12.2cqw; }
+.busy #say { bottom: auto; top: 1.8cqw; left: 42%; max-width: 47cqw; }
 #clock.late { background: #d4211b; color: #fff; }
 #side { display: grid; gap: .8cqw; justify-items: end; }
 #note { position: absolute; right: 2.2cqw; bottom: 2.2cqw; z-index: 6; display: grid; text-align: left; background: #fff; border: .35cqw solid var(--ink); border-radius: 1.6cqw; padding: .9cqw 1.6cqw; font-size: max(12px, 1.8cqw); animation: shake .18s infinite alternate; }
@@ -125,6 +125,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #stage:not(:has(.scene)) ~ #stick { display: grid; }
   .acts button { min-height: 40px; }
   #say { bottom: auto; top: 12.2cqw; }
+  #stage:has(.scene) #say { top: 1.8cqw; }
 }
 /* Phone held upright: the picture on top, the joystick in the space below */
 @media (pointer: coarse) and (orientation: portrait) {
@@ -136,14 +137,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @container (max-width: 520px) {
   #todo { font-size: 9px; line-height: 1.35; padding: 3px 7px 4px 5px; }
 }
-#exit { border: 5px solid var(--ink); border-radius: 26px; background: #fffaf0; color: var(--ink); padding: 22px 28px 24px; text-align: center; max-width: min(420px, 92vw); }
-#exit::backdrop { background: #2a1a38b3; }
-#exit h2 { font: 400 28px/1.15 'Bagel Fat One', system-ui; margin: 0 0 8px; }
-#exit p { font-weight: 500; margin: 0 0 18px; }
-#exit div { display: flex; gap: 10px; justify-content: center; }
-#exit button { border: 4px solid var(--ink); border-radius: 99px; background: #fff; padding: 9px 20px; font-size: 17px; }
-#exit #stay { background: var(--yellow); }
-body:has(#exit[open]) #stage *, body:has(#exit[open]) #stage *::after { animation-play-state: paused; }
+.popup { border: 5px solid var(--ink); border-radius: 26px; background: #fffaf0; color: var(--ink); padding: 22px 28px 24px; text-align: center; max-width: min(420px, 92vw); }
+.popup::backdrop { background: #2a1a38b3; }
+.popup h2 { font: 400 28px/1.15 'Bagel Fat One', system-ui; margin: 0 0 8px; }
+.popup p { font-weight: 500; margin: 0 0 18px; }
+.popup div { display: flex; gap: 10px; justify-content: center; }
+.popup button { border: 4px solid var(--ink); border-radius: 99px; background: #fff; padding: 9px 20px; font-size: 17px; }
+.popup .yes { background: var(--yellow); }
+body:has(dialog[open]) #stage *, body:has(dialog[open]) #stage *::after { animation-play-state: paused; }
 #menu { position: fixed; left: 10px; bottom: 10px; z-index: 9; display: flex; gap: 6px; }
 #menu button { border: 3px solid var(--ink); border-radius: 99px; background: #fff; padding: 5px 13px; font-size: 14px; }
 @media (pointer: coarse) {
@@ -153,9 +154,17 @@ body:has(#exit[open]) #stage *, body:has(#exit[open]) #stage *::after { animatio
 /* Phone held sideways: use the empty strip beside the picture, or the top middle if there isn't one */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   #menu { left: 50%; translate: -50% 0; }
+  #stage:has(.scene) #say { top: 44px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-aspect-ratio: 21/10) {
   #menu { left: 4px; translate: none; flex-direction: column; }
+  #stage:has(.scene) #say { top: 1.8cqw; }
   #menu button { font-size: 10px; padding: 7px 5px; }
 }
+/* Wider than the picture: let the house and the backgrounds run on to the edges of the screen */
+@media (pointer: coarse) and (orientation: landscape) and (min-aspect-ratio: 16/9) {
+  #stage, #world, .scene:not(.film), .wide { overflow: visible; }
+  #stage:has(.scene) #world { clip-path: inset(0); }
+}
+.popup svg { vertical-align: -4px; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

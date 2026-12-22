@@ -61,29 +61,24 @@ export const CLOTHES = {
 };
 export const SLOTS = ['top', 'bottom', 'shoes'];
 
-export const PREP = {
-  phone: { name: 'Phone far away', effect: 'You can’t hit snooze', minutes: 15 },
-  clothes: { name: 'Pick out clothes', effect: 'Fewer choices', minutes: 30 },
-  socks: { name: 'Sort the socks', effect: 'A much smaller pile', minutes: 30 },
-  breakfast: { name: 'Mix the batter', effect: 'Straight to the pan', minutes: 30 },
-  keys: { name: 'Hang up your keys', effect: 'No hunting for them', minutes: 15 },
-  shower: { name: 'Shower tonight', effect: 'Not in the morning', minutes: 45 },
-};
+// You only have the energy for a couple of these at night.
+export const PICKS = 2;
+export const PREP = { phone: 'Phone far away', clothes: 'Pick out clothes', socks: 'Sort the socks', breakfast: 'Mix the batter', keys: 'Hang up keys', shower: 'Shower tonight' };
 
-// The night before runs on a clock too. Prep makes bedtime later and an early alarm cuts the night short.
-// Too little sleep means your hand hits snooze without asking you. With the phone out of reach it can't,
-// but then you're slow for a while instead. Bedtimes are minutes after 10:00 PM.
+// Bedtime is fixed, so an early alarm cuts the night short. Too little sleep means your hand hits snooze without
+// asking you. With the phone out of reach it can't, but then you're slow for a while instead.
+// Bedtimes are minutes after 10:00 PM.
 export const ENOUGH_SLEEP = 8 * 60;
-export const LAST_NIGHT = 180; // Sunday: 1:00 AM, no prep at all
-export const bedtime = (prep) => prep.reduce((sum, id) => sum + PREP[id].minutes, 0);
+export const LAST_NIGHT = 180; // Sunday: 1:00 AM
+export const BEDTIME = 60;
 export const sleepFor = (bed, alarm = WAKE) => alarm + 2 * 60 - bed;
 export function tiredness(bed, alarm = WAKE, prep = []) {
   const short = Math.max(0, ENOUGH_SLEEP - sleepFor(bed, alarm)), far = prep.includes('phone');
-  return { snoozes: far ? 0 : Math.min(3, Math.ceil(short / 60)), groggy: far ? Math.round(short / 5) : 0 }; // groggy: minutes of being slow
+  return { snoozes: far ? 0 : Math.min(2, Math.ceil(short / 10)), groggy: far ? Math.round(short / 2) : 0 }; // groggy: minutes of being slow
 }
 export const GROGGY = { walk: 0.65, time: 1.35 }; // how fast you walk, and how much longer everything takes
-export const formatSleep = (minutes) => { const h = Math.floor(minutes / 60), rest = Math.round(minutes % 60); return rest ? `${h} h ${rest} min` : `${h} hours`; };
 export const formatBedtime = (bed) => { const t = 22 * 60 + bed, h = Math.floor(t / 60) % 24; return `${h % 12 || 12}:${String(t % 60).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
+export const formatSleep = (minutes) => { const h = Math.floor(minutes / 60), rest = Math.round(minutes % 60); return rest ? `${h} h ${rest} min` : `${h} hours`; };
 
 export const ACTIVITIES = {
   snooze: 'Snoozing', bed: 'Getting out of bed', clothes: 'Nothing to wear', wait: 'Waiting for the bathroom', teeth: 'Brushing teeth', hair: 'Brushing hair',
@@ -115,7 +110,7 @@ export const CUPBOARDS = {
 };
 export const randomCupboard = () => { const all = Object.keys(CUPBOARDS); return all[Math.floor(Math.random() * all.length)]; };
 
-export function newMorning(dayIndex, prep = [], bed = bedtime(prep), alarm = WAKE) {
+export function newMorning(dayIndex, prep = [], bed = BEDTIME, alarm = WAKE) {
   const { snoozes, groggy } = tiredness(bed, alarm, prep);
   return {
     bed,

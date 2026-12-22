@@ -3,7 +3,8 @@ import { person, line, dot, shape, INK, S, sock, GARMENTS, GARMENT_BOX } from '.
 
 export const YELLOW = '#ffe04a', NIGHT = '#241f57';
 export const box = (x, y, w, h, fill, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${S}/>`;
-export const flat = (x, y, w, h, fill, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+// Full-width shapes keep going past the edges, because a wide phone shows what's beside the picture.
+export const flat = (x, y, w, h, fill, r = 0) => `<rect x="${x === 0 && w === 1600 ? -800 : x}" y="${y}" width="${x === 0 && w === 1600 ? 3200 : w}" height="${h}" rx="${r}" fill="${fill}"/>`;
 export const garment = (id, slot, x, y, w, h) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${GARMENT_BOX[slot]}">${GARMENTS[id]()}</svg>`;
 export const sockAt = (id, x, y, k, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><g transform="translate(-84 -84)">${sock(id)}</g></g>`;
 export const text = (t, x, y, size, { fill = INK, anchor = 'middle', w = 800 } = {}) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Figtree" font-weight="${w}" font-size="${size}" fill="${fill}">${t}</text>`;

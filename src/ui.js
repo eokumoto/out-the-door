@@ -65,8 +65,8 @@ export function scene(art, { label = '', on = {}, setup, tick, className = '' } 
   });
 }
 
-// The game stands still while the exit pop-up is open.
-export const isPaused = () => $('exit').open;
+// The game stands still while a pop-up is open.
+export const isPaused = () => Boolean(document.querySelector('dialog[open]'));
 
 let sayTimer;
 export function say(message, seconds = 2.6) {

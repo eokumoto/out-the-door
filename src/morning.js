@@ -3,7 +3,7 @@ import { line, shape, INK } from './art/people.js';
 import { keys as keysArt, puff, toast as toastArt } from './art/kit.js';
 import { opened } from './art/cupboards.js';
 import { FLOOR_Y } from './art/townhouse.js';
-import { CUPBOARDS, DONE, GROGGY, LEAVE_BY, MINUTES_PER_SECOND, SIBLING, WAKE, LAST_NIGHT, bedtime, formatTime, isGroggy, newMorning, pace, randomCupboard, spend, toastState } from './rules.js';
+import { CUPBOARDS, DONE, GROGGY, LEAVE_BY, MINUTES_PER_SECOND, SIBLING, WAKE, LAST_NIGHT, BEDTIME, formatTime, isGroggy, newMorning, pace, randomCupboard, spend, toastState } from './rules.js';
 import { BATHROOM_DOOR } from './world.js';
 import { $, isPaused, pick, say } from './ui.js';
 import { music, play } from './sound.js';
@@ -28,7 +28,7 @@ export const lookOf = (m) => ({ ...m.outfit, socks: m.socks, liner: m.liner, blu
  */
 export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup: wearsMakeup = true, saved = null, keep, onStart }) {
   return new Promise((finish) => {
-    const m = saved?.m ?? newMorning(dayIndex, prep, dayIndex === 0 ? LAST_NIGHT : bedtime(prep), wake);
+    const m = saved?.m ?? newMorning(dayIndex, prep, dayIndex === 0 ? LAST_NIGHT : BEDTIME, wake);
     if (!(m.keysAt in CUPBOARDS)) Object.assign(m, { keysAt: randomCupboard(), looked: [] }); // saved before cupboards opened
     if (!wearsMakeup) Object.assign(m, { liner: ['none', 'none'], blush: 0, lips: false });
     const madeUp = () => m.liner[0] !== 'none' || m.blush > 0 || m.lips;

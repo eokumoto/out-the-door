@@ -31,10 +31,11 @@ async function colour(m, game) {
   const cheeks = [m.blush, m.blush];
   let lips = m.lips ? 1 : 0, last = null, buzz = 0;
   const kind = () => { const most = Math.max(...cheeks); return most > 1.5 ? 2 : most > 0.4 ? 1 : 0; };
-  const result = await scene(() => `<svg width="1600" height="900" viewBox="0 150 800 450">${mirrorFace({ blush: cheeks, lips })}
+  const worn = () => lips > 0 || Math.max(...cheeks) > 0;
+  const result = await scene(() => `<svg class="wide" width="1600" height="900" viewBox="0 150 800 450">${mirrorFace({ blush: cheeks, lips })}
       <g id="puff" opacity="0" pointer-events="none"><path d="M10 -10 L120 -110 L140 -88 L34 14 Z" fill="#7a3df0" stroke="${INK}" stroke-width="5"/><circle r="28" fill="#ffd1e4" stroke="${INK}" stroke-width="5"/></g>
       <g id="stick2" opacity="0" pointer-events="none"><path d="M-9 0 L9 -10 V24 H-9 Z" fill="#e0245e" stroke="${INK}" stroke-width="4"/><rect x="-14" y="24" width="28" height="60" rx="4" fill="${YELLOW}" stroke="${INK}" stroke-width="4"/></g></svg>
-    ${button('That’s enough', 'enough', 1050, 830, 330, { size: 40, h: 86 })}${button('Eyeliner', 'next', 1400, 830, 310, { fill: YELLOW, size: 46, h: 86 })}`, {
+    <g id="wipe" ${worn() ? '' : 'display="none"'}>${button('Wipe it off', 'wipe', 715, 830, 290, { size: 40, h: 86 })}</g>${button('That’s enough', 'enough', 1050, 830, 330, { size: 40, h: 86 })}${button('Eyeliner', 'next', 1400, 830, 310, { fill: YELLOW, size: 46, h: 86 })}`, {
     label: 'Makeup. Rub on blush and lipstick.',
     setup(s) {
       say('Rub the cheeks and lips. Then eyeliner.', 4);
@@ -52,6 +53,7 @@ async function colour(m, game) {
           c.setAttribute('opacity', Math.min(1, cheeks[i] * 0.6)); c.setAttribute('r', 64 + cheeks[i] * 14);
           if (was <= 1.5 && cheeks[i] > 1.5) say('That’s a lot of blush.', 2);
         }
+        if (worn()) s.find('#wipe').removeAttribute('display');
         buzz += mouth || i >= 0 ? far : 0;
         if (buzz > 90) { buzz = 0; play('scrub'); }
       };
@@ -59,6 +61,7 @@ async function colour(m, game) {
       s.svg.addEventListener('pointerdown', (e) => { last = null; rub(e); });
     },
     tick(dt) { game.time(dt, 'liner'); },
+    on: { wipe(_, s) { cheeks.fill(0); lips = 0; last = null; play('toss'); s.draw(); } },
   });
   m.blush = kind();
   m.lips = lips > 0.5;
@@ -71,7 +74,7 @@ async function eyeliner(m, game) {
   let side = 0, pen = null, target = null, t = 0;
   const guide = () => (side ? PATH : PATH.map(mirror));
   const finished = () => err[0] !== null && err[1] !== null;
-  const art = () => `<svg width="1600" height="900" viewBox="0 70 800 450" id="face">${mirrorFace({ blush: [m.blush, m.blush], lips: m.lips ? 1 : 0 })}
+  const art = () => `<svg class="wide" width="1600" height="900" viewBox="0 70 800 450" id="face">${mirrorFace({ blush: [m.blush, m.blush], lips: m.lips ? 1 : 0 })}
       ${finished() ? '' : `<polyline points="${poly(guide())}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13"/><circle class="pulse" cx="${guide()[0][0]}" cy="${guide()[0][1]}" r="13" fill="${YELLOW}" stroke="${INK}" stroke-width="4"/>`}
       ${strokes.map((s, i) => `<polyline id="s${i}" points="${poly(s)}" fill="none" stroke="${INK}" stroke-width="${width[i]}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
       <g id="pen" opacity="0"><path d="M0 0 L16 -10 L150 60 L132 90 L8 14 Z" fill="${INK}"/><path d="M60 14 L150 60 L132 90 L44 40 Z" fill="#7a3df0" stroke="${INK}" stroke-width="4"/></g></svg>
