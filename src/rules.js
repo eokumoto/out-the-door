@@ -61,28 +61,22 @@ export const CLOTHES = {
 };
 export const SLOTS = ['top', 'bottom', 'shoes'];
 
-export const PREP = {
-  phone: { name: 'Phone far away', effect: 'You can’t hit snooze', minutes: 15 },
-  clothes: { name: 'Pick out clothes', effect: 'Fewer choices', minutes: 30 },
-  socks: { name: 'Sort the socks', effect: 'A much smaller pile', minutes: 30 },
-  breakfast: { name: 'Mix the batter', effect: 'Straight to the pan', minutes: 30 },
-  keys: { name: 'Hang up your keys', effect: 'No hunting for them', minutes: 15 },
-  shower: { name: 'Shower tonight', effect: 'Not in the morning', minutes: 45 },
-};
+export const PREP = { phone: 'Phone far away', clothes: 'Pick out clothes', socks: 'Sort the socks', breakfast: 'Mix the batter', keys: 'Hang up keys', shower: 'Shower tonight' };
 
-// The night before runs on a clock too. Prep makes bedtime later and an early alarm cuts the night short.
-// Too little sleep means your hand hits snooze without asking you. With the phone out of reach it can't,
-// but then you're slow for a while instead. Bedtimes are minutes after 10:00 PM.
-export const ENOUGH_SLEEP = 8 * 60;
-export const LAST_NIGHT = 180; // Sunday: 1:00 AM, no prep at all
-export const bedtime = (prep) => prep.reduce((sum, id) => sum + PREP[id].minutes, 0);
-export const sleepFor = (bed, alarm = WAKE) => alarm + 2 * 60 - bed;
-export function tiredness(bed, alarm = WAKE, prep = []) {
-  const short = Math.max(0, ENOUGH_SLEEP - sleepFor(bed, alarm)), far = prep.includes('phone');
-  return { snoozes: far ? 0 : Math.min(3, Math.ceil(short / 60)), groggy: far ? Math.round(short / 5) : 0 }; // groggy: minutes of being slow
+// Every prep keeps you up half an hour longer, which costs one energy. Getting up before 7 costs a lot more: it's dark.
+// Sleeping in gives a little back. Under ENOUGH your hand hits snooze without asking you. With the phone out of reach
+// it can't, but then you're slow for a while instead. Two preps and a 7:00 alarm is the sweet spot.
+export const FULL = 6, ENOUGH = 4, EARLY_COST = 3;
+export const LAST_NIGHT = 180; // Sunday: 1:00 AM. Bedtimes are minutes after 10:00 PM.
+export const bedtime = (prep) => prep.length * 30;
+const energy = (prep, alarm) => { const steps = (alarm - WAKE) / 10; return FULL - prep.length + (steps < 0 ? steps * EARLY_COST : steps); };
+export const energyFor = (prep, alarm = WAKE) => clamp(energy(prep, alarm), 0, FULL);
+export function tiredness(prep, alarm = WAKE) {
+  const missing = Math.max(0, ENOUGH - energy(prep, alarm)), far = prep.includes('phone');
+  if (missing > 6) return { snoozes: MAX_SNOOZES, groggy: 0 }; // nothing left at all: you sleep right through it
+  return { snoozes: far ? 0 : Math.min(3, missing), groggy: far ? missing * 12 : Math.max(0, missing - 2) * 20 }; // groggy: minutes of being slow
 }
-export const GROGGY = { walk: 0.65, time: 1.35 }; // how fast you walk, and how much longer everything takes
-export const formatSleep = (minutes) => { const h = Math.floor(minutes / 60), rest = Math.round(minutes % 60); return rest ? `${h} h ${rest} min` : `${h} hours`; };
+export const GROGGY = { walk: 0.65, time: 1.5 }; // how fast you walk, and how much longer everything takes
 export const formatBedtime = (bed) => { const t = 22 * 60 + bed, h = Math.floor(t / 60) % 24; return `${h % 12 || 12}:${String(t % 60).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
 
 export const ACTIVITIES = {
@@ -116,12 +110,13 @@ export const CUPBOARDS = {
 export const randomCupboard = () => { const all = Object.keys(CUPBOARDS); return all[Math.floor(Math.random() * all.length)]; };
 
 export function newMorning(dayIndex, prep = [], bed = bedtime(prep), alarm = WAKE) {
-  const { snoozes, groggy } = tiredness(bed, alarm, prep);
+  const { snoozes, groggy } = bed === LAST_NIGHT && !prep.length ? { snoozes: 2, groggy: 0 } : tiredness(prep, alarm);
   return {
     bed,
     alarm,
     forced: snoozes, // snoozes you don't get a say in
     groggy,
+    tired: snoozes + groggy > 0,
     day: dayOf(dayIndex),
     prep: [...prep],
     clock: alarm,
@@ -172,7 +167,7 @@ export function bestOutfit(day) {
 }
 
 // How far the eyeliner hand shakes, in pixels. Only just, and a bit more after a short night.
-export const handShake = (m) => 0.8 + (sleepFor(m.bed, m.alarm) < ENOUGH_SLEEP ? 0.8 : 0);
+export const handShake = (m) => 0.8 + (m.tired ? 0.8 : 0);
 
 export const cooked = (heat) => (heat < PANCAKE.good ? 'raw' : heat < PANCAKE.burnt ? 'good' : 'burnt');
 export function toastState(morning, startedAt) {
@@ -180,10 +175,11 @@ export function toastState(morning, startedAt) {
   const age = morning.clock - startedAt;
   return age < TOAST.cook ? 'cooking' : age < TOAST.burn ? 'ready' : 'burnt';
 }
-// A good pancake takes the longest, and it pays you back: you're wide awake and walk faster.
-export const PANCAKE_PACE = 1.35;
+// Breakfast is energy. A good pancake takes the longest and pays back the most: you're wide awake and walk faster.
+// Toast helps a little. A banana only keeps your stomach quiet.
+export const PANCAKE_PACE = 1.35, TOAST_PACE = 1.15;
 export const isGroggy = (m) => m.ate !== 'pancake' && m.clock < m.alarm + m.groggy;
-export const pace = (m) => (m.ate === 'pancake' ? PANCAKE_PACE : isGroggy(m) ? GROGGY.walk : 1);
+export const pace = (m) => (m.ate === 'pancake' ? PANCAKE_PACE : isGroggy(m) ? GROGGY.walk : m.ate === 'toast' ? TOAST_PACE : 1);
 
 export const socksMatch = (m) => m.socks.length === 2 && m.socks[0] === m.socks[1];
 export const isLate = (m) => Math.floor(m.clock) > LEAVE_BY;
@@ -198,6 +194,30 @@ export function receipt(morning) {
   return rows.filter((r) => r.minutes > 0).sort((a, b) => b.minutes - a.minutes).map(({ id, name, minutes }) => ({ id, name, minutes }));
 }
 
+// What you forgot, as [words, points]. A perfect day is 100, and skipping everything is 0.
+export function forgotten(m) {
+  if (m.overslept) return [['Slept through it', 100]];
+  const list = [], add = (when, words, points) => { if (when) list.push([words, points]); }, late = Math.floor(m.clock) - LEAVE_BY;
+  add(late > 0, `${late} min late`, Math.min(40, 10 + late));
+  if (m.outfit.bottom === 'pajamas' || !CLOTHES[m.outfit.top]) add(true, 'Still in pajamas', 20);
+  else add(outfitScore({ ...m, outfit: { ...m.outfit, shoes: m.outfit.shoes ?? bestOutfit(m.day).shoes } }) < 4, 'Wrong clothes for the day', 5);
+  add(!m.outfit.shoes, 'No shoes', 10);
+  add(!m.keys, 'Forgot your keys', 15);
+  for (const [done, none, half] of [[m.teeth, 'Didn’t brush teeth', 'Half-brushed teeth'], [m.shower, 'No shower', 'Half a shower'], [m.hair, 'Didn’t brush hair', 'Half-brushed hair']]) add(done < DONE, done > 0.4 ? half : none, done > 0.4 ? 5 : 10);
+  add(!m.socks.length, 'No socks', 10);
+  add(m.socks.length && !socksMatch(m), 'Odd socks', 5);
+  add(!m.ate, 'No breakfast', 10);
+  if (m.makeup) { // only if you turned makeup on
+    const bare = m.liner[0] === 'none' && m.liner[1] === 'none' && !m.blush && !m.lips;
+    add(bare, 'No makeup', 5);
+    add(!bare && (!linerEven(m) || m.blush === 2), 'Uneven makeup', 5);
+  }
+  return list.sort((a, b) => b[1] - a[1]);
+}
+export const scoreOf = (m) => Math.max(0, 100 - forgotten(m).reduce((sum, [, points]) => sum + points, 0));
+export const DECENT = 60; // a streak needs this much, and being on time
+export const goodDay = (m) => !m.overslept && !isLate(m) && scoreOf(m) >= DECENT;
+
 // What other people notice, most awkward first.
 export function reactions(m) {
   const seen = [];
@@ -208,11 +228,12 @@ export function reactions(m) {
   if (!linerEven(m)) seen.push('liner');
   if (m.blush === 2) seen.push('blush');
   if (m.socks.length && !socksMatch(m)) seen.push('socks');
-  if (!m.ate || m.ate === 'banana') seen.push('hungry');
-  if (linerEven(m) && m.liner[0] === 'clean' && m.blush < 2) seen.push('greatMakeup');
+  if (!m.ate) seen.push('hungry');
   if (!m.keys) seen.push('keys'); // you only find out when you get home
   return seen.length ? seen : ['nothing'];
 }
+// Anything you wear that isn't clearly off gets a compliment.
+export const niceMakeup = (m) => linerEven(m) && m.liner[0] !== 'wild' && m.blush < 2 && (m.liner[0] === 'clean' || m.blush === 1 || m.lips);
 
 export const ENDINGS = {
   calm: ['Calm and early', 'Everything done, on time. Who are you?'],

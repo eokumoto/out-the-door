@@ -6,6 +6,11 @@
 <meta name="claude:search" content="Out the Door, a cartoon browser game about getting out of the house on time. Walk a two-story townhome with WASD, get dressed, brush teeth, dig for a matching sock and dodge your phone before 7:40, then see a receipt of where the minutes went and try again after preparing the night before.">
 <meta name="description" content="A game about being late, and the two small choices the night before that fix it.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1a38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='3' fill='%23f0322b' stroke='%232a1a38' stroke-width='3'/%3E%3Ccircle cx='21' cy='17' r='2.4' fill='%23ffe04a'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -17,12 +22,17 @@
 </main>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <p id="turn">Bigger if you turn your phone sideways</p>
-<dialog id="exit" aria-labelledby="exit-title">
+<dialog id="exit" class="popup" aria-labelledby="exit-title">
   <h2 id="exit-title">Exit to the homepage?</h2>
   <p id="exit-note">Your place is saved, so you can continue later.</p>
-  <div><button id="stay" autofocus>Keep playing</button><button id="leave">Exit</button></div>
+  <div><button id="stay" class="yes" autofocus>Keep playing</button><button id="leave">Exit</button></div>
 </dialog>
-<div id="menu"><button id="home" hidden>Home</button><button id="mute">Sound on</button></div>
+<dialog id="tip" class="popup" aria-labelledby="tip-title">
+  <h2 id="tip-title">Play full screen</h2>
+  <p>iPhones only do this from the Home Screen. Tap <svg viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="Share"><path d="M12 15V3M8 6.5 12 2.5 16 6.5M8 10H5.5V21h13V10H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> <b>Share</b>, then <b>Add to Home Screen</b>, and open the game from there.</p>
+  <div><button id="tip-ok" class="yes" autofocus>Got it</button></div>
+</dialog>
+<div id="menu"><button id="home" hidden>Home</button><button id="mute">Sound on</button><button id="full" hidden>Full screen</button></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

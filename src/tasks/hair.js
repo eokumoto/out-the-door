@@ -9,14 +9,14 @@ const SCRIBBLE = 'M-34 6 q10 -34 30 -14 q22 24 -4 30 q-30 2 -14 -26 q24 -30 46 0
 
 /** Pull the brush through every knot. Stop halfway and one side stays exactly as you slept on it. */
 export async function hair(m, game) {
-  const left = KNOTS.map(() => 1);
-  let last = null, begun = false, look = '';
+  const left = KNOTS.map(() => 1 - m.hair); // carry on where you stopped
+  let last = null, begun = m.hair > 0, look = '';
   const stage = () => { const done = 1 - left.reduce((a, b) => a + Math.max(0, b), 0) / left.length; return done >= DONE ? 'neat' : done > 0.4 ? 'half' : 'mess'; };
   const head = () => `<svg x="350" y="-40" width="900" height="1130" viewBox="72 -30 256 321">${person({ ...game.look(), bedhead: { neat: false, half: 'half', mess: true }[stage()] })}</svg>`;
   const art = () => `${flat(0, 0, 1600, 900, 'var(--tile)')}${box(250, -60, 1100, 1100, 'var(--glass)', 60)}<g id="head">${head()}</g>
-    ${KNOTS.map(([x, y], i) => `<g id="k${i}" transform="translate(${x} ${y}) scale(1.3)">${line(SCRIBBLE, INK, 15)}${line(SCRIBBLE, HAIR, 7)}</g>`).join('')}
+    ${KNOTS.map(([x, y], i) => `<g id="k${i}" opacity="${left[i]}" transform="translate(${x} ${y}) scale(1.3)">${line(SCRIBBLE, INK, 15)}${line(SCRIBBLE, HAIR, 7)}</g>`).join('')}
     <g id="brush"><g transform="rotate(24)">${box(-34, -90, 68, 180, '#7a3df0', 30)}${box(-15, 80, 30, 190, '#7a3df0', 14)}${[-60, -30, 0, 30, 60].map((y) => line(`M-34 ${y} h-26`, INK, 6)).join('')}</g></g>
-    <g id="stop">${button('Skip it', 'done', 1400, 800, 320, { size: 40 })}</g>`;
+    <g id="stop">${button(begun ? 'Good enough' : 'Skip it', 'done', 1400, 800, 320, { size: 40 })}</g>`;
   await scene(art, {
     label: 'Brushing hair',
     setup(s) {

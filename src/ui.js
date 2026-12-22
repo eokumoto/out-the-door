@@ -45,6 +45,7 @@ export function scene(art, { label = '', on = {}, setup, tick, className = '' } 
     };
     // Keep a drag alive on touch screens even if the thing under the finger gets redrawn.
     svg.addEventListener('pointerdown', (e) => {
+      say(''); // you've started, so the hint can go
       if (e.target.closest('[data-do]')) return;
       try { svg.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
     });
@@ -65,16 +66,17 @@ export function scene(art, { label = '', on = {}, setup, tick, className = '' } 
   });
 }
 
-// The game stands still while the exit pop-up is open.
-export const isPaused = () => $('exit').open;
+// The game stands still while a pop-up is open.
+export const isPaused = () => Boolean(document.querySelector('dialog[open]'));
 
 let sayTimer;
-export function say(message, seconds = 2.6) {
+/** One short line in a spot of its own: along the top of a scene, along the bottom in the house. */
+export function say(message, seconds = 2.2) {
   const el = $('say');
   el.textContent = message;
   el.hidden = !message;
   clearTimeout(sayTimer);
-  if (message) sayTimer = setTimeout(() => { el.hidden = true; }, seconds * 1000);
+  if (message) sayTimer = setTimeout(() => { el.hidden = true; }, Math.min(seconds, 3) * 1000);
 }
 
 export const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(`out-the-door:${key}`)) ?? fallback; } catch { return fallback; } };

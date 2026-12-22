@@ -7,13 +7,13 @@ const TEETH = Array.from({ length: 8 }, (_, i) => ({ x: 516 + i * 71, top: 372 +
 
 /** Scrub the gunk off eight teeth. Stopping early is allowed. People will know. */
 export async function teeth(m, game) {
-  const dirt = TEETH.map(() => 1);
-  let last = null, buzz = 0, begun = false;
+  const dirt = TEETH.map(() => 1 - m.teeth); // carry on where you stopped
+  let last = null, buzz = 0, begun = m.teeth > 0;
   const art = () => `${flat(0, 0, 1600, 900, 'var(--tile)')}${shape('M290 1300 Q210 -260 800 -280 Q1390 -260 1310 1300 Z', 'var(--skin, #e9ac82)')}${line('M776 214 Q764 268 826 264', INK, 9)}
     ${shape('M470 360 Q800 290 1130 360 Q1150 660 800 690 Q450 660 470 360 Z', '#7a1f35')}<path d="M640 636 Q800 540 960 636 Q880 684 800 684 Q700 684 640 636 Z" fill="#ff8a9a"/>
-    ${TEETH.map((t, i) => `<rect x="${t.x}" y="${t.top}" width="68" height="112" rx="16" fill="#fff" ${S}/><g id="d${i}"><path d="M${t.x + 8} ${t.top + 34} q14 -24 28 0 q14 22 26 -6 v64 q-20 22 -30 4 q-14 -14 -24 6 Z" fill="#b8c94a"/><circle cx="${t.x + 46}" cy="${t.top + 84}" r="9" fill="#5f8a3a"/></g>`).join('')}
+    ${TEETH.map((t, i) => `<rect x="${t.x}" y="${t.top}" width="68" height="112" rx="16" fill="#fff" ${S}/><g id="d${i}" opacity="${dirt[i]}"><path d="M${t.x + 8} ${t.top + 34} q14 -24 28 0 q14 22 26 -6 v64 q-20 22 -30 4 q-14 -14 -24 6 Z" fill="#b8c94a"/><circle cx="${t.x + 46}" cy="${t.top + 84}" r="9" fill="#5f8a3a"/></g>`).join('')}
     <g id="foam"></g><g id="brush"><g transform="rotate(-14)">${box(-20, -26, 1100, 56, '#ff6f91', 26)}${box(-10, -78, 180, 54, '#fff', 10)}</g></g>
-    <g id="stop">${button('Skip it', 'done', 1400, 800, 320, { size: 40 })}</g>`;
+    <g id="stop">${button(begun ? 'Good enough' : 'Skip it', 'done', 1400, 800, 320, { size: 40 })}</g>`;
   await scene(art, {
     label: 'Brushing teeth',
     setup(s) {

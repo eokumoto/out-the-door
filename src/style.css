@@ -68,8 +68,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .shade { opacity: .36; transition: opacity .35s; }
 .cupboards { z-index: 2; pointer-events: none; }
 .cupboards rect { fill: #fff; fill-opacity: 0; pointer-events: all; cursor: pointer; }
-.cupboards .reach { stroke: #fff; stroke-width: 6; stroke-dasharray: 16 12; }
-.cupboards .reach:hover { stroke: var(--yellow); fill-opacity: .18; }
+/* An outline only under the mouse. Fingers can't hover, so there what's in reach glows softly. */
+@media (hover: hover) { .cupboards rect:hover { stroke: #fff; stroke-width: 6; fill-opacity: .14; } }
+@media (hover: none) { .cupboards .reach { animation: glow 1s infinite alternate ease-in-out; } }
+@keyframes glow { to { fill-opacity: .34; } }
 .wiggle { animation: bob .4s infinite alternate ease-in-out; }
 .spots { z-index: 3; pointer-events: none; }
 .doll { pointer-events: none; position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .4s; }
@@ -92,6 +94,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .acts button:first-child { background: var(--yellow); }
 .acts button:active { transform: translateY(.4cqw); box-shadow: none; }
 
+.talking .acts { visibility: hidden; }
+.talk { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; }
+.talk p { position: absolute; bottom: 1.6cqw; left: 0; margin: 0; translate: calc(-50% + var(--by, 0px)); white-space: nowrap; font-size: max(13px, 2.3cqw); padding: .7cqw 1.7cqw; border-radius: 2.2cqw; border: .35cqw solid var(--ink); background: #fff; animation: pop .3s cubic-bezier(.3, 1.7, .5, 1) backwards; transform-origin: 50% 120%; }
+.talk p::after { content: ''; position: absolute; left: calc(50% - var(--by, 0px)); bottom: -.95cqw; width: 1.3cqw; height: 1.3cqw; margin-left: -.8cqw; rotate: 45deg; background: inherit; border: solid var(--ink); border-width: 0 .35cqw .35cqw 0; }
+
+.talk.close p { bottom: 6.6cqw; }
+
 /* On top of the house */
 #hud { position: absolute; inset: 1.8cqw 2.2cqw auto; display: flex; justify-content: space-between; align-items: flex-start; z-index: 6; pointer-events: none; }
 #clock { font: 400 5cqw/1 'Bagel Fat One', system-ui; background: var(--ink); color: var(--yellow); border-radius: 1.9cqw; padding: .8cqw 1.7cqw; }
@@ -105,7 +114,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #todo li.half::before { background: linear-gradient(90deg, #ffb347 50%, #fff 50%); }
 /* While you're busy with something, only the clock stays on screen */
 .busy #todo { display: none !important; }
-.busy #say { bottom: auto; top: 12.2cqw; }
+#stage:has(.scene) #say { bottom: auto; top: 1.8cqw; }
+.busy #say { left: 42%; max-width: 47cqw; }
+#stage:has(.closet) #say { top: 7cqw; max-width: 62cqw; }
 #clock.late { background: #d4211b; color: #fff; }
 #side { display: grid; gap: .8cqw; justify-items: end; }
 #note { position: absolute; right: 2.2cqw; bottom: 2.2cqw; z-index: 6; display: grid; text-align: left; background: #fff; border: .35cqw solid var(--ink); border-radius: 1.6cqw; padding: .9cqw 1.6cqw; font-size: max(12px, 1.8cqw); animation: shake .18s infinite alternate; }
@@ -124,7 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (pointer: coarse) {
   #stage:not(:has(.scene)) ~ #stick { display: grid; }
   .acts button { min-height: 40px; }
-  #say { bottom: auto; top: 12.2cqw; }
+  #say { left: 45%; max-width: 48cqw; }
 }
 /* Phone held upright: the picture on top, the joystick in the space below */
 @media (pointer: coarse) and (orientation: portrait) {
@@ -136,14 +147,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @container (max-width: 520px) {
   #todo { font-size: 9px; line-height: 1.35; padding: 3px 7px 4px 5px; }
 }
-#exit { border: 5px solid var(--ink); border-radius: 26px; background: #fffaf0; color: var(--ink); padding: 22px 28px 24px; text-align: center; max-width: min(420px, 92vw); }
-#exit::backdrop { background: #2a1a38b3; }
-#exit h2 { font: 400 28px/1.15 'Bagel Fat One', system-ui; margin: 0 0 8px; }
-#exit p { font-weight: 500; margin: 0 0 18px; }
-#exit div { display: flex; gap: 10px; justify-content: center; }
-#exit button { border: 4px solid var(--ink); border-radius: 99px; background: #fff; padding: 9px 20px; font-size: 17px; }
-#exit #stay { background: var(--yellow); }
-body:has(#exit[open]) #stage *, body:has(#exit[open]) #stage *::after { animation-play-state: paused; }
+.popup { border: 5px solid var(--ink); border-radius: 26px; background: #fffaf0; color: var(--ink); padding: 22px 28px 24px; text-align: center; max-width: min(420px, 92vw); }
+.popup::backdrop { background: #2a1a38b3; }
+.popup h2 { font: 400 28px/1.15 'Bagel Fat One', system-ui; margin: 0 0 8px; }
+.popup p { font-weight: 500; margin: 0 0 18px; }
+.popup div { display: flex; gap: 10px; justify-content: center; }
+.popup button { border: 4px solid var(--ink); border-radius: 99px; background: #fff; padding: 9px 20px; font-size: 17px; }
+.popup .yes { background: var(--yellow); }
+body:has(dialog[open]) #stage *, body:has(dialog[open]) #stage *::after { animation-play-state: paused; }
 #menu { position: fixed; left: 10px; bottom: 10px; z-index: 9; display: flex; gap: 6px; }
 #menu button { border: 3px solid var(--ink); border-radius: 99px; background: #fff; padding: 5px 13px; font-size: 14px; }
 @media (pointer: coarse) {
@@ -153,9 +164,17 @@ body:has(#exit[open]) #stage *, body:has(#exit[open]) #stage *::after { animatio
 /* Phone held sideways: use the empty strip beside the picture, or the top middle if there isn't one */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   #menu { left: 50%; translate: -50% 0; }
+  #stage:has(.scene:not(.closet)) #say { top: 44px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-aspect-ratio: 21/10) {
   #menu { left: 4px; translate: none; flex-direction: column; }
+  #stage:has(.scene:not(.closet)) #say { top: 1.8cqw; }
   #menu button { font-size: 10px; padding: 7px 5px; }
 }
+/* Wider than the picture: let the house and the backgrounds run on to the edges of the screen */
+@media (pointer: coarse) and (orientation: landscape) and (min-aspect-ratio: 16/9) {
+  #stage, #world, .scene:not(.film), .wide { overflow: visible; }
+  #stage:has(.scene) #world { clip-path: inset(0); }
+}
+.popup svg { vertical-align: -4px; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

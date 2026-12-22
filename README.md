@@ -6,7 +6,7 @@ A small browser game about being late in the morning.
 
 It's Monday. You went to bed too late, so your hand hits snooze by itself. You can't decide what to wear, the socks are in a giant pile, your keys are gone, someone is in the bathroom, and the pancake is burning. You have to be out the door by 7:40.
 
-Afterwards you get a receipt that shows where every minute went. Then you lock in. Every night you choose what to get ready and when your alarm goes off, and both cost sleep. The next morning has new weather, new plans and new clothes to pick, and the days keep coming.
+Afterwards you get a receipt that shows where every minute went. A second one takes points off for everything you forgot, so rushing out in pajamas doesn't count as a good day. Then you lock in. Every night you choose what to get ready and when your alarm goes off, and both cost energy. The next morning has new weather, new plans and new clothes to pick, and the days keep coming.
 
 **The problem:** being late rarely comes from one big thing. It's a lot of small ones, and most of them were decided the night before.
 **How the game deals with it:** it makes you feel that on Monday, shows you the numbers, and lets you fix it the night before.

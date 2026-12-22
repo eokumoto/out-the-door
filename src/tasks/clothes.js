@@ -27,11 +27,12 @@ export async function clothes(m, game) {
     }).join('')).join('')}
     ${flat(1120, 0, 480, 900, 'var(--wall)')}${box(1180, 50, 360, 700, 'var(--glass)', 40)}<g id="me">${at(person({ ...game.look(), mood: 'calm' }), 1360, 725, 0.78)}</g>
     ${button(SLOTS.every((s) => CLOTHES[m.outfit[s]]) ? 'Good enough' : 'Whatever', 'done', 1360, 820, 340, { fill: YELLOW, size: 42 })}
-    ${bubble(`${m.day.sky}. ${m.day.plan}.`, 700, 92, 760, 40)}
+    ${bubble(`${m.day.sky}. ${m.day.plan}.`, 700, 56, 760, 40)}
     <g id="doubts">${doubts.map(doubt).join('')}</g>`;
   await scene(art, {
     label: 'Closet',
-    setup() { say(sorted ? 'You narrowed it down last night. Thank you, you.' : 'Pick a top, bottoms and shoes. Pop the second thoughts.', 4); },
+    className: 'closet',
+    setup() { say(sorted ? 'You narrowed it down last night.' : 'Pick a top, bottoms and shoes.'); },
     tick(dt, s) {
       game.time(dt, 'clothes');
       next -= dt;
