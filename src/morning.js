@@ -178,7 +178,7 @@ const [mine, hers] = [['HURRY UP!', 'I JUST GOT IN HERE!'], ['HURRY UP!!', 'OKAY
       else if (occupied()) to = 2230;
       else { left = true; to = 1240; }
       const d = to - sister.x;
-      if (Math.abs(d) > 6) { sister.x += Math.sign(d) * dt * 520; sister.face = Math.sign(d); sister.step += dt * 11; } else { sister.step = 0; sister.face = 1; }
+      if (Math.abs(d) > 6) { sister.x += Math.sign(d) * Math.min(Math.abs(d), dt * 520); sister.face = Math.sign(d); sister.step += dt * 11; } else { sister.step = 0; sister.face = 1; }
       sister.el.style.opacity = left && Math.abs(d) < 60 ? 0 : 1;
       world.drawDoll(sister);
     }
