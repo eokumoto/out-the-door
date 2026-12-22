@@ -17,16 +17,17 @@ export function applyMe() {
   save('me', me);
 }
 
-export function home() {
+export function home(canContinue) {
   const house = `<svg width="1600" height="900" viewBox="-420 -330 2700 1519">${backLayer()}${frontLayer().replaceAll('class="shade"', 'opacity="0"')}</svg>`;
-  const chosen = (on) => (on ? `stroke="#fff" stroke-width="16"` : 'stroke="none"');
+  const ring = (on) => `stroke="${on ? '#f0322b' : INK}" stroke-width="${on ? 11 : 7}"`; // the one you picked turns red
   const change = (key) => (el, s) => { play('click'); me[key] = el.dataset.v; applyMe(); s.draw(); };
   return scene(() => `${house}
     ${big('Out the', 440, 270, 170, { turn: -3, edge: 38 })}${big('Door', 490, 440, 220, { fill: YELLOW, turn: -3, edge: 38 })}
-    ${button('Start', 'start', 440, 610, 440, { fill: YELLOW, size: 68, h: 136 })}${button('How to play', 'how', 300, 770, 330, { size: 42 })}${button('Endings', 'endings', 640, 770, 270, { size: 42 })}
+    ${canContinue ? button('Continue', 'continue', 450, 610, 440, { fill: YELLOW, size: 68, h: 136 }) + button('New game', 'start', 190, 770, 250, { size: 38 }) + button('How to play', 'how', 467, 770, 270, { size: 38 }) + button('Endings', 'endings', 730, 770, 220, { size: 38 })
+      : button('Start', 'start', 440, 610, 440, { fill: YELLOW, size: 68, h: 136 }) + button('How to play', 'how', 300, 770, 330, { size: 42 }) + button('Endings', 'endings', 640, 770, 270, { size: 42 })}
     <rect x="900" y="60" width="640" height="780" rx="44" fill="#ffe9f2" ${S}/><rect x="930" y="90" width="260" height="720" rx="30" fill="var(--tile)"/>${at(person({}), 1060, 780, 0.8)}
-    ${text('Skin', 1218, 140, 38, { anchor: 'start' })}${SKINS.map((c, i) => `<g class="btn" role="button" tabindex="0" data-do="skin" data-v="${c}" aria-label="Skin ${i + 1}"><circle cx="${1244 + i * 62}" cy="196" r="28" ${chosen(me.skin === c)}/><circle cx="${1244 + i * 62}" cy="196" r="26" fill="${c}" ${S}/></g>`).join('')}
-    ${text('Hair color', 1218, 296, 38, { anchor: 'start' })}${HAIRS.map((c, i) => `<g class="btn" role="button" tabindex="0" data-do="hair" data-v="${c}" aria-label="Hair color ${i + 1}"><circle cx="${1250 + (i % 3) * 92}" cy="${356 + Math.floor(i / 3) * 78}" r="32" ${chosen(me.hair === c)}/><circle cx="${1250 + (i % 3) * 92}" cy="${356 + Math.floor(i / 3) * 78}" r="30" fill="${c}" ${S}/></g>`).join('')}
+    ${text('Skin', 1218, 140, 38, { anchor: 'start' })}${SKINS.map((c, i) => `<g class="btn" role="button" tabindex="0" data-do="skin" data-v="${c}" aria-label="Skin ${i + 1}"><circle cx="${1244 + i * 62}" cy="196" r="24" fill="${c}" ${ring(me.skin === c)}/></g>`).join('')}
+    ${text('Hair color', 1218, 296, 38, { anchor: 'start' })}${HAIRS.map((c, i) => `<g class="btn" role="button" tabindex="0" data-do="hair" data-v="${c}" aria-label="Hair color ${i + 1}"><circle cx="${1250 + (i % 3) * 92}" cy="${356 + Math.floor(i / 3) * 78}" r="30" fill="${c}" ${ring(me.hair === c)}/></g>`).join('')}
     ${text('Hair', 1218, 530, 38, { anchor: 'start' })}${HAIR_STYLES.map((h, i) => `<g class="btn" role="button" tabindex="0" data-do="style" data-v="${h}" aria-label="Hair: ${h}"><rect x="${1216 + (i % 3) * 102}" y="${552 + Math.floor(i / 3) * 130}" width="92" height="118" rx="20" fill="${me.style === h ? YELLOW : '#fff'}" ${S}/><svg x="${1220 + (i % 3) * 102}" y="${558 + Math.floor(i / 3) * 130}" width="84" height="106" viewBox="72 0 256 323">${person({ style: h })}</svg></g>`).join('')}`,
   { label: 'Out the Door, home', on: { skin: change('skin'), hair: change('hair'), style: change('style') } });
 }
@@ -89,7 +90,7 @@ export function receiptScene(m, look) {
   play(late ? 'bad' : 'good');
   return scene(`${flat(0, 0, 1600, 900, 'var(--band)')}<g class="print">${receiptArt(170, 60, m.day.name, rowsOf(m, 9), footer(m), { turn: -3, good: !late })}</g>
     ${late ? big(`${by} minute${by === 1 ? '' : 's'}`, 1130, 230, 130, { fill: YELLOW }) + big('late', 1130, 360, 130, { fill: YELLOW }) : big('On time.', 1130, 230, 130, { fill: YELLOW }) + big('Just.', 1130, 360, 110, { fill: '#fff' })}
-    ${top ? text(`Most of it went to: ${top.name.toLowerCase()}`, 1130, 430, 34, { fill: '#fff' }) : ''}${at(person({ ...look, mood: late || m.stress > 55 ? 'stressed' : 'calm' }), 1130, 1180, 0.96)}${button('Get ready for Tuesday', 'next', 1250, 810, 600, { fill: YELLOW, size: 48, h: 104 })}`, { label: `${m.day.name} receipt. ${footer(m).join(', ')}.` });
+    ${top ? text(`Most of it went to: ${top.name.toLowerCase()}`, 1130, 430, 34, { fill: '#fff' }) : ''}${at(person({ ...look, mood: late ? 'stressed' : 'calm' }), 1130, 1180, 0.96)}${button('Get ready for Tuesday', 'next', 1250, 810, 600, { fill: YELLOW, size: 48, h: 104 })}`, { label: `${m.day.name} receipt. ${footer(m).join(', ')}.` });
 }
 
 export const lockIn = (late) => panels([

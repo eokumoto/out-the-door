@@ -38,7 +38,7 @@ export async function teeth(m, game) {
           }
         }
         last = [x, y];
-        if (dirt.every((d) => d < 0.12)) { play('good'); m.stress -= 4; s.done('clean'); }
+        if (dirt.every((d) => d < 0.12)) { play('good'); s.done('clean'); }
       };
       s.svg.addEventListener('pointermove', move);
       s.svg.addEventListener('pointerdown', (e) => { last = null; move(e); });

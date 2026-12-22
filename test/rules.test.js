@@ -14,9 +14,9 @@ test('every day has a perfect outfit in the closet, and pajamas never fit', () =
   }
 });
 
-test('snoozing helps at first and then backfires', () => {
-  assert.ok(R.snoozeStress(1) < 0);
-  assert.ok(R.snoozeStress(3) > 0 && R.snoozeStress(4) > R.snoozeStress(3));
+test('a short night makes your hand a little less steady', () => {
+  assert.ok(R.handShake(R.newMorning(0, [], R.LAST_NIGHT)) > R.handShake(R.newMorning(1, ['socks'])));
+  assert.ok(R.handShake(R.newMorning(0, [], R.LAST_NIGHT)) < 2, 'but you can still draw a clean line');
 });
 
 test('toast cooks, waits, then burns', () => {
@@ -50,7 +50,7 @@ test('people notice what you skipped, and only that', () => {
 test('every ending can be reached', () => {
   const late = { clock: R.LEAVE_BY + 5 };
   const got = {
-    calm: perfect(), goodEnough: { ...perfect(), ate: null }, barely: { ...perfect(), stress: 80 },
+    calm: perfect(), goodEnough: { ...perfect(), ate: null }, barely: { ...perfect(), clock: R.LEAVE_BY },
     pajamas: { ...perfect(), outfit: { bottom: 'pajamas' } }, distance: { ...perfect(), teeth: 0 },
     worthIt: { ...perfect(), ...late, liner: ['clean', 'clean'] }, scroll: { ...perfect(), ...late, ledger: { phone: 9 } },
     late: { ...perfect(), ...late }, secondPeriod: { ...perfect(), clock: R.LEAVE_BY + 30 }, bed: { ...perfect(), overslept: true },

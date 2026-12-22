@@ -1,6 +1,6 @@
 import { person, line } from '../art/people.js';
 import { at, box, bubble, button, flat, garment, YELLOW } from '../art/kit.js';
-import { CLOTHES, SLOTS, fit, outfitScore } from '../rules.js';
+import { CLOTHES, SLOTS, fit } from '../rules.js';
 import { pick, scene, say, shuffle } from '../ui.js';
 import { play } from '../sound.js';
 
@@ -21,7 +21,7 @@ export async function clothes(m, game) {
       const [cols, first, h] = RACK[slot], w = WIDTH / cols, x = 8 + (i % cols) * w, y = first + Math.floor(i / cols) * (h + 4);
       return `<g class="btn" role="button" tabindex="0" data-do="take" data-id="${id}" aria-label="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity="0"/>${ringed(id, x + 3, y, w - 6, h)}${garment(id, slot, x + 4, y + 8, w - 8, h - 14)}</g>`;
     }).join('')).join('')}
-    ${flat(1120, 0, 480, 900, 'var(--wall)')}${box(1180, 50, 360, 700, 'var(--glass)', 40)}<g id="me">${at(person({ ...game.look(), mood: m.stress > 60 ? 'stressed' : 'calm' }), 1360, 725, 0.78)}</g>
+    ${flat(1120, 0, 480, 900, 'var(--wall)')}${box(1180, 50, 360, 700, 'var(--glass)', 40)}<g id="me">${at(person({ ...game.look(), mood: 'calm' }), 1360, 725, 0.78)}</g>
     ${button(SLOTS.every((s) => CLOTHES[m.outfit[s]]) ? 'Good enough' : 'Whatever', 'done', 1360, 820, 340, { fill: YELLOW, size: 42 })}
     ${bubble(`${m.day.sky}. ${m.day.plan}.`, 700, 92, 760, 40)}
     <g id="doubts">${doubts.map(doubt).join('')}</g>`;
@@ -30,10 +30,9 @@ export async function clothes(m, game) {
     setup() { say('Pick a top, bottoms and shoes. Pop the second thoughts.', 4); },
     tick(dt, s) {
       game.time(dt, 'clothes');
-      m.stress += doubts.length * dt * 0.7;
       next -= dt;
       if (next > 0 || doubts.length >= 7) return;
-      next = 1.9 - m.stress / 90;
+      next = 1.5;
       const d = { n: n++, t: pick(DOUBTS), x: 180 + Math.random() * 760, y: 300 + Math.random() * 480 };
       doubts.push(d);
       play('pop');
@@ -51,5 +50,4 @@ export async function clothes(m, game) {
       shoo(el) { play('toss'); doubts.splice(doubts.findIndex((d) => d.n === +el.dataset.n), 1); el.remove(); },
     },
   });
-  if (m.dressed) m.stress += outfitScore(m) >= 5 ? -10 : outfitScore(m) >= 3 ? -3 : 5;
 }

@@ -19,6 +19,8 @@ Afterwards you get a receipt that shows where every minute went. Then you lock i
 | Do things | Click when you're close | Tap when you're close |
 | Socks, teeth, hair, eyeliner | Drag | Drag |
 
+**Home** saves your place, and **Continue** picks it up again.
+
 Everything is optional. People at school will notice, though. There are 10 endings.
 
 ## Run it
@@ -40,7 +42,7 @@ node tools/phonetest.mjs   # touch only, phone held sideways and upright
 
 ## How it's made
 
-Plain JavaScript and [Vite](https://vite.dev), with no game engine. All the art is SVG drawn by code and all the sounds are made in the browser, so there are no image or audio files. Your character and the endings you've found are saved in your own browser.
+Plain JavaScript and [Vite](https://vite.dev), with no game engine. All the art is SVG drawn by code and all the sounds and music are made in the browser, so there are no image or audio files. Your character and the endings you've found are saved in your own browser.
 
 - `src/rules.js`: the clock, snoozing, receipt, reactions and endings, with no drawing in it
 - `src/world.js`: the house, walking, the camera and the joystick

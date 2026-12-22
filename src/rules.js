@@ -2,7 +2,7 @@
 
 export const WAKE = 7 * 60; // minutes after midnight
 export const LEAVE_BY = 7 * 60 + 40;
-export const MINUTES_PER_SECOND = 0.4; // 40 game minutes last 100 real seconds
+export const MINUTES_PER_SECOND = 0.25; // 40 game minutes last 160 real seconds
 export const SNOOZE_MINUTES = 6;
 export const MAX_SNOOZES = 4;
 export const TOAST = { cook: 6, burn: 13 }; // minutes after pushing the lever
@@ -66,8 +66,7 @@ export const formatBedtime = (bed) => { const t = 22 * 60 + bed, h = Math.floor(
 
 export const ACTIVITIES = {
   snooze: 'Snoozing', bed: 'Getting out of bed', clothes: 'Nothing to wear', wait: 'Waiting for the bathroom', teeth: 'Brushing teeth', hair: 'Brushing hair',
-  liner: 'Eyeliner', socks: 'Looking for a sock', phone: '“Just checking” phone', toast: 'Breakfast', breathe: 'Breathing',
-  meltdown: 'Sitting on the floor', walk: 'Running around',
+  liner: 'Eyeliner', socks: 'Looking for a sock', phone: '“Just checking” phone', toast: 'Breakfast', walk: 'Running around',
 };
 
 // Brushing counts as done from here; under it, people can tell.
@@ -87,7 +86,6 @@ export function newMorning(dayIndex, prep = [], bed = bedtime(prep)) {
     day: DAYS[dayIndex],
     prep: [...prep],
     clock: WAKE,
-    stress: 22 + forcedSnoozes(bed) * 10, // a short night starts you off worse
     snoozes: 0,
     overslept: false,
     outfit: { top: 'pajamaTop', bottom: 'pajamas', shoes: null },
@@ -119,11 +117,8 @@ export function bestOutfit(day) {
   return Object.fromEntries(SLOTS.map((slot) => [slot, best(slot)]));
 }
 
-// The first snooze feels great, then it turns on you.
-export const snoozeStress = (count) => [-10, -3, 10, 25][clamp(count - 1, 0, 3)];
-
-// How far the eyeliner hand shakes, in pixels.
-export const handShake = (m) => 2 + m.stress * 0.2;
+// How far the eyeliner hand shakes, in pixels. Only just, and a bit more after a short night.
+export const handShake = (m) => 0.8 + forcedSnoozes(m.bed) * 0.5;
 
 export function toastState(morning, startedAt) {
   if (startedAt === null) return 'empty';
@@ -160,7 +155,7 @@ export function reactions(m) {
 export const ENDINGS = {
   calm: ['Calm and early', 'Everything done, on time. Who are you?'],
   goodEnough: ['Good enough', 'Not perfect, but on time. That counts.'],
-  barely: ['Barely breathing', 'You made it. Your shoulders are up by your ears.'],
+  barely: ['Cutting it close', 'On time by about one second.'],
   pajamas: ['Nobody noticed', 'On time in pajama pants. Everybody noticed.'],
   distance: ['Keep your distance', 'On time, minus one toothbrush.'],
   worthIt: ['Worth it', 'Late, with incredible eyeliner.'],
@@ -179,6 +174,6 @@ export function ending(m) {
   }
   if (m.outfit.bottom === 'pajamas') return 'pajamas';
   if (m.teeth < 0.4) return 'distance';
-  if (m.stress >= 65) return 'barely';
+  if (Math.floor(m.clock) === LEAVE_BY) return 'barely';
   return outfitScore(m) >= 4 && m.teeth >= DONE && m.hair >= DONE && socksMatch(m) && m.ate && m.ate !== 'burnt' ? 'calm' : 'goodEnough';
 }

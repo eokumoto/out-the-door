@@ -1,6 +1,7 @@
 // The house you walk around in: still layers, the people on top, the camera, and things you can use.
 import { person } from './art/people.js';
 import { backLayer, frontLayer, cameraAt, roomAt, STAIRS, FLOOR_Y, HOUSE_W, PERSON_SCALE } from './art/townhouse.js';
+import { ICONS } from './art/icons.js';
 import { $ } from './ui.js';
 import { play } from './sound.js';
 
@@ -113,7 +114,7 @@ export function createWorld({ onUse }) {
     lockBathroom(on) { blockBathroom = on; },
     fx(art) { fx.innerHTML = still(art); },
     dress(look) { you.set(look); },
-    // Each spot: { id, x, story, h (height of the buttons above the floor), actions: [[id, label]], done }
+    // Each spot: { id, icon, x, story, h (height of the buttons above the floor), actions: [[id, label]], done }
     setSpots(list) {
       const wasNear = near?.id;
       spots.innerHTML = '';
@@ -121,7 +122,7 @@ export function createWorld({ onUse }) {
       hotspots = list.map((s) => {
         const el = document.createElement('div');
         el.className = `spot${s.done ? ' done' : ''}${s.id === wasNear ? ' near' : ''}`;
-        el.innerHTML = `<i class="mark"></i><div class="acts">${s.actions.map(([id, label]) => `<button data-use="${id}"></button>`).join('')}</div>`;
+        el.innerHTML = `<i class="mark">${s.done ? ICONS.done : ICONS[s.icon]}</i><div class="acts">${s.actions.map(([id, label]) => `<button data-use="${id}"></button>`).join('')}</div>`;
         [...el.querySelectorAll('button')].forEach((b, i) => { b.textContent = s.actions[i][1]; });
         spots.append(el);
         const spot = { ...s, el, y: FLOOR_Y[s.story] - s.h };
