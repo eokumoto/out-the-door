@@ -4,7 +4,7 @@ import { puff, toast as toastArt } from './art/kit.js';
 import { FLOOR_Y } from './art/townhouse.js';
 import { DONE, LEAVE_BY, MINUTES_PER_SECOND, SIBLING, WAKE, LAST_NIGHT, bestOutfit, bedtime, formatTime, newMorning, spend, toastState } from './rules.js';
 import { BATHROOM_DOOR } from './world.js';
-import { $, say } from './ui.js';
+import { $, isPaused, say } from './ui.js';
 import { music, play } from './sound.js';
 import { alarm } from './tasks/alarm.js';
 import { clothes } from './tasks/clothes.js';
@@ -71,7 +71,7 @@ export function playMorning(world, dayIndex, prep, { saved = null, keep, onStart
       list.push({ id: 'basket', icon: 'socks', x: 1536, story: 0, h: 400, done: m.socks.length > 0, actions: m.socks.length ? [['socks', 'Dig again']] : prep.includes('socks') ? [['paired', 'Grab the pair']] : [['socks', 'Find socks']] });
       if (occupied()) list.push({ id: 'door', icon: 'knock', x: BATHROOM_DOOR - 30, story: 0, h: 405, busy: true, actions: [['knock', 'HURRY UP!'], ['leaveHer', 'Leave her be']] });
       else list.push({ id: 'sink', icon: m.teeth < DONE ? 'teeth' : 'hair', x: 1800, story: 0, h: 400, done: m.teeth >= DONE && m.hair >= DONE, actions: [...(m.teeth < DONE ? [['teeth', 'Brush teeth']] : []), ...(m.hair < DONE ? [['hair', 'Brush hair']] : []), ['liner', m.liner[0] === 'none' ? 'Eyeliner' : 'Redo eyeliner']] });
-      if (!m.ate) list.push({ id: 'toaster', icon: 'toast', x: 272, story: 1, h: 400, actions: t === 'empty' ? [['cook', 'Make toast']] : t === 'cooking' ? [] : t === 'ready' ? [['eat', 'Eat toast']] : [['eat', 'Eat it anyway'], ['toss', 'Throw it out']] });
+      if (!m.ate && t !== 'cooking') list.push({ id: 'toaster', icon: 'toast', x: 272, story: 1, h: 400, actions: t === 'empty' ? [['cook', 'Make toast']] : t === 'ready' ? [['eat', 'Eat toast']] : [['eat', 'Eat it anyway'], ['toss', 'Throw it out']] });
       list.push({ id: 'exit', icon: 'exit', x: 2157, story: 1, h: 405, exit: true, actions: [['go', 'Leave']] });
       return list;
     }
@@ -83,7 +83,8 @@ export function playMorning(world, dayIndex, prep, { saved = null, keep, onStart
       const lock = occupied() ? `${shape(`M${BATHROOM_DOOR + 6} ${FLOOR_Y[0]} V${FLOOR_Y[0] - 330} h24 V${FLOOR_Y[0]} Z`, 'var(--door)')}${line(`M${BATHROOM_DOOR - 4} ${FLOOR_Y[0] - 150} v26`, '#ffe04a', 12)}<g transform="translate(${BATHROOM_DOOR + 44} ${FLOOR_Y[0] - 452})"><rect width="196" height="58" rx="14" fill="#f0322b" stroke="${INK}" stroke-width="6"/><text x="98" y="40" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="31" fill="#fff">OCCUPIED</text></g>
         ${[0, 1, 2, 3, 4].map((i) => line(`M${2206 + i * 14} ${FLOOR_Y[0] - 330} v${190 - i * 6}`, '#7cc4ff', 4)).join('')}` : '';
       const outfit = prep.includes('clothes') && !m.dressed ? `<g transform="translate(470 ${FLOOR_Y[0] - 160}) scale(.24)">${person({ ...bestOutfit(m.day) }).replace('<g>', '<g opacity="0">')}</g>` : '';
-      return smoke + slice + lock + outfit;
+      const cooking = t === 'cooking' ? `<g class="smoke">${line(`M252 ${f - 262} q-14 -18 0 -36 t0 -36 M292 ${f - 262} q-14 -18 0 -36 t0 -36`, '#fff', 7)}</g><text x="272" y="${f - 392}" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="32" fill="#fff" stroke="${INK}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">toasting…</text>` : '';
+      return smoke + slice + lock + outfit + cooking;
     }
 
     function refresh() {
@@ -98,12 +99,12 @@ export function playMorning(world, dayIndex, prep, { saved = null, keep, onStart
     function hud() {
       $('clock').textContent = formatTime(m.clock);
       $('clock').classList.toggle('late', Math.floor(m.clock) >= LEAVE_BY);
-      const todo = [['Get dressed', m.dressed], ['Brush teeth', m.teeth >= DONE, m.teeth > 0.1], ['Brush hair', m.hair >= DONE, m.hair > 0.1], ['Find socks', m.socks.length > 0], ['Eat something', m.ate !== null], ['Eyeliner <small>if you want</small>', m.liner[0] !== 'none']]
+      const t = toastState(m, toastAt);
+      const todo = [['Get dressed', m.dressed], ['Brush teeth', m.teeth >= DONE, m.teeth > 0.1], ['Brush hair', m.hair >= DONE, m.hair > 0.1], ['Find socks', m.socks.length > 0], [t === 'cooking' ? 'Eat something <small>toasting</small>' : 'Eat something', m.ate !== null], ['Eyeliner <small>if you want</small>', m.liner[0] !== 'none']]
         .map(([name, done, half]) => `<li class="${done ? 'done' : half ? 'half' : ''}">${name}${half && !done ? ' <small>kind of</small>' : ''}</li>`).join('');
       if (todo !== todoWas) { todoWas = todo; $('todo').innerHTML = todo; }
-      const t = toastState(m, toastAt);
-      $('toast').hidden = m.ate !== null || t === 'empty';
-      $('toast').textContent = { cooking: 'Toasting…', ready: 'Toast is ready!', burnt: 'Something’s burning' }[t] ?? '';
+      $('toast').hidden = m.ate !== null || t === 'empty' || t === 'cooking';
+      $('toast').textContent = { ready: 'Toast is ready!', burnt: 'Something’s burning' }[t] ?? '';
       $('toast').className = `chip ${t}`;
     }
 
@@ -135,6 +136,7 @@ export function playMorning(world, dayIndex, prep, { saved = null, keep, onStart
 
     function loop(now) {
       if (over) return;
+      if (isPaused()) { last = now; requestAnimationFrame(loop); return; }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       background(dt);
@@ -161,7 +163,7 @@ export function playMorning(world, dayIndex, prep, { saved = null, keep, onStart
     }
 
     const keys = (e) => {
-      if (busy || over || e.repeat) return;
+      if (busy || over || e.repeat || isPaused()) return;
       if (e.key === 'e' || e.key === 'E' || e.key === 'Enter') { const a = world.near?.actions[0]; if (a && !document.activeElement?.dataset?.use) use(a[0]); }
     };
     $('note').onclick = () => use('phone');

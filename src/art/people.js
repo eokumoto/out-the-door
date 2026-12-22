@@ -14,7 +14,7 @@ let playerStyle = 'bob';
 export const setPlayerStyle = (style) => { playerStyle = style; };
 export const shortHair = () => ['short', 'spiky', 'curlyTop'].includes(playerStyle);
 
-const limb = (d, colour, w) => line(d, INK, w + 13) + line(d, colour, w);
+export const limb = (d, colour, w) => line(d, INK, w + 13) + line(d, colour, w);
 
 const LONG = ['M150 226 Q112 300 106 392', 'M250 226 Q288 300 294 392'];
 const SHORT = ['M150 226 Q130 260 124 292', 'M250 226 Q270 260 276 292'];
@@ -28,11 +28,12 @@ const sleeves = (arms, colour) => arms.map((d) => limb(d, colour, 40)).join('');
 const flower = (x, y) =>
   [0, 72, 144, 216, 288].map((a) => dot(x + 11 * Math.cos(a / 57.3), y + 11 * Math.sin(a / 57.3), 8, '#fff3d6')).join('') + dot(x, y, 6, '#ffc83d');
 
+export const shirtBody = () => shape(TORSO, '#bfe0ff') + shape('M156 200 L200 246 L172 262 Z', '#fff') + shape('M244 200 L200 246 L228 262 Z', '#fff') +
+  line('M200 250 L200 414') + [286, 326, 366].map((y) => dot(212, y, 5, INK)).join('');
+
 export const GARMENTS = {
   tee: () => sleeves(SHORT, '#fffaf0') + shape(TORSO, '#fffaf0'),
-  shirt: () =>
-    sleeves(LONG, '#bfe0ff') + shape(TORSO, '#bfe0ff') + shape('M156 200 L200 246 L172 262 Z', '#fff') + shape('M244 200 L200 246 L228 262 Z', '#fff') +
-    line('M200 250 L200 414') + [286, 326, 366].map((y) => dot(212, y, 5, INK)).join(''),
+  shirt: () => sleeves(LONG, '#bfe0ff') + shirtBody(),
   hoodie: () =>
     sleeves(LONG, '#7a5cff') + shape(TORSO, '#7a5cff') + shape('M150 200 Q200 268 250 200 Q200 226 150 200 Z', '#5a3fd6') +
     line('M184 238 L182 284', '#fff', 6) + line('M216 238 L218 284', '#fff', 6) + shape('M160 336 L240 336 L252 388 L148 388 Z', '#6a4cf0'),
@@ -110,14 +111,26 @@ function eye(x, mood, liner, side) {
   return `<g ${flip}>${lid}${wing}</g>`;
 }
 
+// A head in two parts, because the body goes between them. Both move together (class head); the features slide
+// sideways inside it (class gaze) to look left or right.
+export function headOf({ mood = 'calm', liner = [], bedhead = false, style = playerStyle } = {}) {
+  const mouth = { sleepy: line('M190 160 Q200 166 210 160'), calm: line('M182 152 Q200 172 218 152'), stressed: line('M180 164 q7 -9 13 0 q7 9 14 0 q7 -9 13 0') }[mood];
+  const { back, fringe } = hairFor(style, bedhead);
+  return {
+    back: `<g class="head">${back}</g>`,
+    front: `<g class="head"><ellipse cx="200" cy="124" rx="62" ry="64" fill="${SKIN}" ${S}/>
+      <g class="gaze">${dot(158, 150, 10, '#f08a75')}${dot(242, 150, 10, '#f08a75')}<g class="eyes">${eye(176, mood, liner[0], -1)}${eye(224, mood, liner[1], 1)}</g>${mouth}</g>${fringe}
+      ${mood === 'stressed' ? shape('M282 74 q14 22 0 30 q-14 -8 0 -30 Z', '#8fd3ff') : ''}</g>`,
+  };
+}
+
 /**
  * @param {object} look top, bottom, shoes: garment ids. socks: [left, right]. mood: sleepy | calm | stressed.
  *                      liner: [left, right], each clean | wild | none. bedhead: true, false or 'half'. bag: boolean.
  */
 export function person({ top = 'pajamaTop', bottom = 'pajamas', shoes, socks = [], mood = 'calm', liner = [], bedhead = false, bag = false, armUp = false, style = playerStyle, skin, hair } = {}) {
   const put = (id) => (id ? GARMENTS[id]() : '');
-  const mouth = { sleepy: line('M190 160 Q200 166 210 160'), calm: line('M182 152 Q200 172 218 152'), stressed: line('M180 164 q7 -9 13 0 q7 9 14 0 q7 -9 13 0') }[mood];
-  const { back, fringe } = hairFor(style, bedhead);
+  const { back, front } = headOf({ mood, liner, bedhead, style });
   const own = skin ? ` style="--skin:${skin};--hair:${hair}"` : '';
   return `<g${own}>
     ${back}
@@ -129,11 +142,8 @@ export function person({ top = 'pajamaTop', bottom = 'pajamas', shoes, socks = [
     ${limb('M150 226 Q112 300 104 420', SKIN, 28)}${limb(armUp ? 'M250 226 Q300 250 318 180' : 'M250 226 Q288 300 296 420', SKIN, 28)}
     ${put(bottom)}${put(top)}
     ${bag ? line('M158 214 Q150 300 262 398', '#f0322b', 13) + shape('M236 372 L322 372 L330 470 L230 470 Z', '#f0322b') + line('M236 402 L324 402') : ''}
-    <ellipse cx="200" cy="124" rx="62" ry="64" fill="${SKIN}" ${S}/>
-    ${dot(158, 150, 10, '#f08a75')}${dot(242, 150, 10, '#f08a75')}
-    ${eye(176, mood, liner[0], -1)}${eye(224, mood, liner[1], 1)}${mouth}${fringe}
-    ${mood === 'stressed' ? shape('M282 74 q14 22 0 30 q-14 -8 0 -30 Z', '#8fd3ff') : ''}
+    ${front}
   </g>`;
 }
 
-export { INK, S, shape, line, dot, limb, sock, SKIN, HAIR };
+export { INK, S, shape, line, dot, sock, SKIN, HAIR };

@@ -9,42 +9,42 @@ export const TOAST = { cook: 6, burn: 13 }; // minutes after pushing the lever
 export const SIBLING = { enters: WAKE + 7, stays: 13 };
 
 export const DAYS = [
-  { name: 'Monday', weather: 'rain', vibe: 'smart', sky: 'Raining', plan: 'Class presentation' },
-  { name: 'Tuesday', weather: 'hot', vibe: 'comfy', sky: 'Really hot', plan: 'PE, then a long day' },
+  { name: 'Monday', weather: 'rain', vibe: 'smart', sky: 'Raining', plan: 'Class presentation', outside: 'in the rain?', event: 'for a presentation?' },
+  { name: 'Tuesday', weather: 'hot', vibe: 'comfy', sky: 'Really hot', plan: 'PE, then a long day', outside: 'in this heat?', event: 'on PE day?' },
 ];
 
 // `weather` and `vibe` list the days a piece works for.
 export const CLOTHES = {
-  tee: { slot: 'top', weather: ['hot', 'rain'], vibe: ['comfy'] },
-  shirt: { slot: 'top', weather: ['hot', 'rain'], vibe: ['smart'] },
-  hoodie: { slot: 'top', weather: ['rain'], vibe: ['comfy'] },
-  sweater: { slot: 'top', weather: [], vibe: ['smart'] },
-  floral: { slot: 'top', weather: ['hot', 'rain'], vibe: ['fun'] },
-  tank: { slot: 'top', weather: ['hot'], vibe: ['comfy'] },
-  striped: { slot: 'top', weather: ['hot', 'rain'], vibe: ['comfy'] },
-  jersey: { slot: 'top', weather: ['hot'], vibe: ['comfy'] },
-  polo: { slot: 'top', weather: ['hot'], vibe: ['smart'] },
-  cardigan: { slot: 'top', weather: ['rain'], vibe: ['smart'] },
-  raincoat: { slot: 'top', weather: ['rain'], vibe: ['comfy'] },
-  party: { slot: 'top', weather: [], vibe: ['fun'] },
-  shorts: { slot: 'bottom', weather: ['hot'], vibe: ['comfy'] },
-  trousers: { slot: 'bottom', weather: ['rain'], vibe: ['smart'] },
-  jeans: { slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
-  sweats: { slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
-  linen: { slot: 'bottom', weather: ['hot'], vibe: ['smart'] },
-  skirt: { slot: 'bottom', weather: ['hot'], vibe: ['smart', 'comfy'] },
-  cargo: { slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
-  plaid: { slot: 'bottom', weather: ['rain'], vibe: ['fun'] },
-  pajamas: { slot: 'bottom', weather: [], vibe: [] },
-  sneakers: { slot: 'shoes', weather: ['hot'], vibe: ['comfy'] },
-  loafers: { slot: 'shoes', weather: ['hot'], vibe: ['smart'] },
-  wellies: { slot: 'shoes', weather: ['rain'], vibe: ['comfy'] },
-  slides: { slot: 'shoes', weather: ['hot'], vibe: [] },
-  hightops: { slot: 'shoes', weather: ['hot'], vibe: ['comfy'] },
-  boots: { slot: 'shoes', weather: ['rain'], vibe: ['smart'] },
-  clogs: { slot: 'shoes', weather: ['hot', 'rain'], vibe: ['comfy'] },
-  flats: { slot: 'shoes', weather: ['hot'], vibe: ['smart'] },
-  slippers: { slot: 'shoes', weather: [], vibe: [] },
+  tee: { name: 'a t-shirt', slot: 'top', weather: ['hot', 'rain'], vibe: ['comfy'] },
+  shirt: { name: 'a button-up', slot: 'top', weather: ['hot', 'rain'], vibe: ['smart'] },
+  hoodie: { name: 'a hoodie', slot: 'top', weather: ['rain'], vibe: ['comfy'] },
+  sweater: { name: 'a sweater', slot: 'top', weather: [], vibe: ['smart'] },
+  floral: { name: 'a beach shirt', slot: 'top', weather: ['hot', 'rain'], vibe: ['fun'] },
+  tank: { name: 'a tank top', slot: 'top', weather: ['hot'], vibe: ['comfy'] },
+  striped: { name: 'a striped tee', slot: 'top', weather: ['hot', 'rain'], vibe: ['comfy'] },
+  jersey: { name: 'a jersey', slot: 'top', weather: ['hot'], vibe: ['comfy'] },
+  polo: { name: 'a polo', slot: 'top', weather: ['hot'], vibe: ['smart'] },
+  cardigan: { name: 'a cardigan', slot: 'top', weather: ['rain'], vibe: ['smart'] },
+  raincoat: { name: 'a raincoat', slot: 'top', weather: ['rain'], vibe: ['comfy'] },
+  party: { name: 'a party top', slot: 'top', weather: [], vibe: ['fun'] },
+  shorts: { name: 'shorts', slot: 'bottom', weather: ['hot'], vibe: ['comfy'] },
+  trousers: { name: 'dress pants', slot: 'bottom', weather: ['rain'], vibe: ['smart'] },
+  jeans: { name: 'jeans', slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
+  sweats: { name: 'sweatpants', slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
+  linen: { name: 'linen pants', slot: 'bottom', weather: ['hot'], vibe: ['smart'] },
+  skirt: { name: 'a skirt', slot: 'bottom', weather: ['hot'], vibe: ['smart', 'comfy'] },
+  cargo: { name: 'cargo pants', slot: 'bottom', weather: ['rain'], vibe: ['comfy'] },
+  plaid: { name: 'plaid pants', slot: 'bottom', weather: ['rain'], vibe: ['fun'] },
+  pajamas: { name: 'pajama pants', slot: 'bottom', weather: [], vibe: [] },
+  sneakers: { name: 'sneakers', slot: 'shoes', weather: ['hot'], vibe: ['comfy'] },
+  loafers: { name: 'loafers', slot: 'shoes', weather: ['hot'], vibe: ['smart'] },
+  wellies: { name: 'rain boots', slot: 'shoes', weather: ['rain'], vibe: ['comfy'] },
+  slides: { name: 'slides', slot: 'shoes', weather: ['hot'], vibe: [] },
+  hightops: { name: 'high tops', slot: 'shoes', weather: ['hot'], vibe: ['comfy'] },
+  boots: { name: 'boots', slot: 'shoes', weather: ['rain'], vibe: ['smart'] },
+  clogs: { name: 'clogs', slot: 'shoes', weather: ['hot', 'rain'], vibe: ['comfy'] },
+  flats: { name: 'flats', slot: 'shoes', weather: ['hot'], vibe: ['smart'] },
+  slippers: { name: 'bunny slippers', slot: 'shoes', weather: [], vibe: [] },
 };
 export const SLOTS = ['top', 'bottom', 'shoes'];
 
@@ -112,6 +112,15 @@ export function fit(id, day) {
 }
 export const outfitScore = (m) => SLOTS.reduce((sum, slot) => sum + fit(m.outfit[slot], m.day), 0);
 
+// The one piece people will ask about, and what they say.
+export function outfitFlaw({ outfit, day }) {
+  if (outfit.bottom === 'pajamas') return { slot: 'bottom', words: 'are those pajama pants?' };
+  if (!outfit.shoes) return { slot: 'shoes', words: 'where are your shoes?' };
+  if (!CLOTHES[outfit.top]) return { slot: 'top', words: 'is that a pajama top?' };
+  const slot = ['bottom', 'top', 'shoes'].sort((a, b) => fit(outfit[a], day) - fit(outfit[b], day))[0], item = CLOTHES[outfit[slot]];
+  return { slot, words: `${item.name}? ${item.weather.includes(day.weather) ? day.event : day.outside}` };
+}
+
 export function bestOutfit(day) {
   const best = (slot) => Object.keys(CLOTHES).filter((id) => CLOTHES[id].slot === slot).sort((a, b) => fit(b, day) - fit(a, day))[0];
   return Object.fromEntries(SLOTS.map((slot) => [slot, best(slot)]));
@@ -143,7 +152,7 @@ export function receipt(morning) {
 export function reactions(m) {
   const seen = [];
   if (m.teeth < DONE) seen.push('teeth');
-  if (m.outfit.bottom === 'pajamas' || outfitScore(m) <= 2) seen.push('clothes');
+  if (m.outfit.bottom === 'pajamas' || !m.outfit.shoes || outfitScore(m) <= 2) seen.push('clothes');
   if (m.hair < DONE) seen.push('hair');
   if (!linerEven(m)) seen.push('liner');
   if (m.socks.length && !socksMatch(m)) seen.push('socks');

@@ -2,7 +2,7 @@
 import { person } from './art/people.js';
 import { backLayer, frontLayer, cameraAt, roomAt, STAIRS, FLOOR_Y, HOUSE_W, PERSON_SCALE } from './art/townhouse.js';
 import { ICONS } from './art/icons.js';
-import { $ } from './ui.js';
+import { $, isPaused } from './ui.js';
 import { play } from './sound.js';
 
 const LEFT = -900, TOP = -720, WIDTH = 4150, HEIGHT = 2400; // the drawn area, in world units
@@ -150,7 +150,7 @@ export function createWorld({ onUse }) {
   });
   addEventListener('keydown', (e) => {
     const dir = KEYS[e.key] ?? KEYS[e.key.toLowerCase()];
-    if (frozen || !dir) return;
+    if (frozen || isPaused() || !dir) return;
     e.preventDefault();
     held.add(dir);
   });

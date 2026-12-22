@@ -15,6 +15,10 @@ body { margin: 0; background: var(--ink); color: var(--ink); font: 800 16px 'Fig
 
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 4px solid #2f6fed; outline-offset: 3px; }
+/* Drawn buttons show keyboard focus on their own edge; the browser's box would follow clipped art out of the button */
+.btn:focus { outline: none; }
+.btn:focus-visible > :is(rect, circle):first-child, .btn:focus-visible .face > rect { stroke: #2f6fed; stroke-width: 9; }
+.btn:focus-visible > rect[opacity='0'] { opacity: 1; fill: none; }
 
 /* Full-screen scenes */
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; animation: in .22s ease-out; }
@@ -27,12 +31,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .doubt { transform-box: fill-box; transform-origin: center; }
 .panel > .btn:first-child { animation: push 3s ease-out backwards; transform-origin: 800px 450px; }
 @keyframes push { from { transform: scale(1); } to { transform: scale(1.06); } }
-.peek { animation: peek .9s ease-out backwards; }
+.pop.late { animation-delay: .95s; }
+/* Acting: walk in, turn to look, shake or nod your head */
+.walk-in { animation: walk-left .85s cubic-bezier(.3, .6, .5, 1) backwards; }
+.walk-in.from-right { animation-name: walk-right; }
+.waddle { animation: waddle .21s 4 alternate ease-in-out; transform-origin: 50% 95%; transform-box: fill-box; }
+.turning .gaze { animation: gaze-left .22s .7s ease-out both; }
+.turning.to-right .gaze { animation-name: gaze-right; }
+.turning .head { animation: perk .35s .65s ease-out; }
+.walk-in .eyes, .turning .eyes { transform-box: fill-box; transform-origin: center; animation: blink 1.5s .3s 2; }
+.no .head { animation: tilt .16s 6 alternate ease-in-out; transform-origin: 200px 190px; }
+.no .gaze { animation: gaze-no .16s 6 alternate ease-in-out; }
+.yes .head { animation: nod .24s .25s 4 alternate ease-in-out; }
+@keyframes walk-left { from { transform: translateX(-900px); } }
+@keyframes walk-right { from { transform: translateX(900px); } }
+@keyframes waddle { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-14px); } }
+@keyframes gaze-left { from { transform: translateX(10px); } to { transform: translateX(-17px); } }
+@keyframes gaze-right { from { transform: translateX(-10px); } to { transform: translateX(17px); } }
+@keyframes gaze-no { from { transform: translateX(-15px); } to { transform: translateX(15px); } }
+@keyframes perk { 50% { transform: translateY(-14px); } }
+@keyframes tilt { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes nod { to { transform: translateY(12px); } }
+@keyframes blink { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
 .print { animation: print 1.1s steps(14) backwards; }
 .pulse { animation: pulse 1s infinite alternate; transform-box: fill-box; transform-origin: center; }
 @keyframes in { from { opacity: 0; } }
 @keyframes pop { from { transform: scale(0); } }
-@keyframes peek { from { transform: translateX(180px); } }
 @keyframes print { from { transform: translateY(-900px); } }
 @keyframes pulse { to { transform: scale(1.5); } }
 
@@ -105,6 +129,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #todo { font-size: 9px; line-height: 1.35; padding: 3px 7px 4px 5px; }
   .chip { font-size: 9px; }
 }
+#exit { border: 5px solid var(--ink); border-radius: 26px; background: #fffaf0; color: var(--ink); padding: 22px 28px 24px; text-align: center; max-width: min(420px, 92vw); }
+#exit::backdrop { background: #2a1a38b3; }
+#exit h2 { font: 400 28px/1.15 'Bagel Fat One', system-ui; margin: 0 0 8px; }
+#exit p { font-weight: 500; margin: 0 0 18px; }
+#exit div { display: flex; gap: 10px; justify-content: center; }
+#exit button { border: 4px solid var(--ink); border-radius: 99px; background: #fff; padding: 9px 20px; font-size: 17px; }
+#exit #stay { background: var(--yellow); }
+body:has(#exit[open]) #stage *, body:has(#exit[open]) #stage *::after { animation-play-state: paused; }
 #menu { position: fixed; left: 10px; bottom: 10px; z-index: 9; display: flex; gap: 6px; }
 #menu button { border: 3px solid var(--ink); border-radius: 99px; background: #fff; padding: 5px 13px; font-size: 14px; }
 @media (pointer: coarse) {

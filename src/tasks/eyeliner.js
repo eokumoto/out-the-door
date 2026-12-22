@@ -12,6 +12,12 @@ const PATH = Array.from({ length: 21 }, (_, i) => {
     : [515 + 92 + (0.22 - u) / 0.22 * 62, 300 - 6 - (0.22 - u) / 0.22 * 50];
 });
 const mirror = ([x, y]) => [800 - x, y];
+const STEADY = 15; // how far off the dots you can be, on average, before anyone can tell
+// Distance from a point to a piece of the line, so a quick stroke counts as much as a slow one
+const toLine = (p, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy);
+};
 const poly = (pts) => pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
 
 /** Trace a wing on each side. A tired hand shakes a little. Then leave it, even it up, or wipe it off. */
@@ -29,11 +35,11 @@ export async function eyeliner(m, game) {
 
   const judge = () => {
     const g = guide(), s = strokes[side];
-    const off = g.reduce((sum, p) => sum + Math.min(...s.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))), 0) / g.length;
+    const off = g.reduce((sum, p) => sum + Math.min(...s.map((q, i) => toLine(p, s[Math.max(0, i - 1)], q))), 0) / g.length;
     err[side] = off;
-    m.liner[side] = off < 8 ? 'clean' : 'wild';
-    play(off < 8 ? 'good' : 'bad');
-    say(off < 8 ? 'Ooh. Steady.' : 'That is… bigger than the other one.', 2);
+    m.liner[side] = off < STEADY ? 'clean' : 'wild';
+    play(off < STEADY ? 'good' : 'bad');
+    say(off < STEADY ? 'Ooh. Steady.' : 'That is… bigger than the other one.', 2);
     side = err[0] === null ? 0 : 1;
   };
   const result = await scene(art, {

@@ -3,7 +3,8 @@ import '@fontsource-variable/figtree';
 import './style.css';
 import { createWorld } from './world.js';
 import { lookOf, playMorning } from './morning.js';
-import { applyMe, endingScene, gallery, home, howTo, introScene, lockIn, night, receiptScene, schoolScene } from './screens.js';
+import { applyMe, endingScene, gallery, home, howTo, lockIn, night, receiptScene, schoolScene } from './screens.js';
+import { introFilm } from './film.js';
 import { ending, isLate } from './rules.js';
 import { $, load, save } from './ui.js';
 import { isMuted, music, toggleMute, unlock } from './sound.js';
@@ -22,7 +23,11 @@ let story = load('story', null);
 const goTo = (at, more = {}) => { story = { ...story, live: null, ...more, at }; save('story', story); };
 
 let world;
-$('home').onclick = () => { world.keep?.(); location.reload(); };
+const askToExit = () => { world.held.clear(); $('exit-note').hidden = !story; $('exit').showModal(); };
+$('home').onclick = askToExit;
+$('stay').onclick = () => $('exit').close(); // Esc closes it too
+$('leave').onclick = () => { world.keep?.(); location.reload(); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && !$('home').hidden && !$('exit').open) { e.preventDefault(); askToExit(); } });
 addEventListener('pagehide', () => world?.keep?.());
 
 async function day(index, prep) {
@@ -82,7 +87,7 @@ async function start() {
     if (choice === 'how') { await howTo(); continue; }
     if (choice === 'endings') { await gallery([...found]); continue; }
     $('home').hidden = false;
-    if (choice === 'start') { await introScene(); goTo('monday'); }
+    if (choice === 'start') { await introFilm(); goTo('monday'); }
     while (await STEPS[story.at]() !== 'home');
   }
 }

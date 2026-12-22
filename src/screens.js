@@ -2,7 +2,7 @@
 import { person, line, dot, shape, INK, S, SKINS, HAIRS, HAIR_STYLES, setPlayerStyle } from './art/people.js';
 import { at, big, box, bubble, bust, button, flat, garment, phoneIcon, rays, receiptArt, skip, sockAt, text, toast, NIGHT, YELLOW } from './art/kit.js';
 import { backLayer, frontLayer } from './art/townhouse.js';
-import { ENDINGS, LEAVE_BY, GOOD_BEDTIME, PREP, bedtime, forcedSnoozes, formatBedtime, formatTime, isLate, reactions, receipt } from './rules.js';
+import { ENDINGS, LEAVE_BY, GOOD_BEDTIME, PREP, bedtime, forcedSnoozes, formatBedtime, formatTime, isLate, outfitFlaw, reactions, receipt } from './rules.js';
 import { isTouch, load, save, scene } from './ui.js';
 import { play } from './sound.js';
 
@@ -17,9 +17,10 @@ export function applyMe() {
   save('me', me);
 }
 
+const PICKED = '#a06bff';
 export function home(canContinue) {
   const house = `<svg width="1600" height="900" viewBox="-420 -330 2700 1519">${backLayer()}${frontLayer().replaceAll('class="shade"', 'opacity="0"')}</svg>`;
-  const ring = (on) => `stroke="${on ? '#f0322b' : INK}" stroke-width="${on ? 11 : 7}"`; // the one you picked turns red
+  const ring = (on) => `stroke="${on ? PICKED : INK}" stroke-width="7"`; // the same thin outline for everything you pick
   const change = (key) => (el, s) => { play('click'); me[key] = el.dataset.v; applyMe(); s.draw(); };
   return scene(() => `${house}
     ${big('Out the', 440, 270, 170, { turn: -3, edge: 38 })}${big('Door', 490, 440, 220, { fill: YELLOW, turn: -3, edge: 38 })}
@@ -28,7 +29,7 @@ export function home(canContinue) {
     <rect x="900" y="60" width="640" height="780" rx="44" fill="#ffe9f2" ${S}/><rect x="930" y="90" width="260" height="720" rx="30" fill="var(--tile)"/>${at(person({}), 1060, 780, 0.8)}
     ${text('Skin', 1218, 140, 38, { anchor: 'start' })}${SKINS.map((c, i) => `<g class="btn" role="button" tabindex="0" data-do="skin" data-v="${c}" aria-label="Skin ${i + 1}"><circle cx="${1244 + i * 62}" cy="196" r="24" fill="${c}" ${ring(me.skin === c)}/></g>`).join('')}
     ${text('Hair color', 1218, 296, 38, { anchor: 'start' })}${HAIRS.map((c, i) => `<g class="btn" role="button" tabindex="0" data-do="hair" data-v="${c}" aria-label="Hair color ${i + 1}"><circle cx="${1250 + (i % 3) * 92}" cy="${356 + Math.floor(i / 3) * 78}" r="30" fill="${c}" ${ring(me.hair === c)}/></g>`).join('')}
-    ${text('Hair', 1218, 530, 38, { anchor: 'start' })}${HAIR_STYLES.map((h, i) => `<g class="btn" role="button" tabindex="0" data-do="style" data-v="${h}" aria-label="Hair: ${h}"><rect x="${1216 + (i % 3) * 102}" y="${552 + Math.floor(i / 3) * 130}" width="92" height="118" rx="20" fill="${me.style === h ? YELLOW : '#fff'}" ${S}/><svg x="${1220 + (i % 3) * 102}" y="${558 + Math.floor(i / 3) * 130}" width="84" height="106" viewBox="72 0 256 323">${person({ style: h })}</svg></g>`).join('')}`,
+    ${text('Hair', 1218, 530, 38, { anchor: 'start' })}${HAIR_STYLES.map((h, i) => `<g class="btn" role="button" tabindex="0" data-do="style" data-v="${h}" aria-label="Hair: ${h}"><rect x="${1216 + (i % 3) * 102}" y="${552 + Math.floor(i / 3) * 130}" width="92" height="118" rx="20" fill="#fff" ${ring(me.style === h)}/><svg x="${1220 + (i % 3) * 102}" y="${558 + Math.floor(i / 3) * 130}" width="84" height="106" viewBox="72 0 256 323">${person({ style: h })}</svg></g>`).join('')}`,
   { label: 'Out the Door, home', on: { skin: change('skin'), hair: change('hair'), style: change('style') } });
 }
 
@@ -42,7 +43,7 @@ export const howTo = () => scene(`${flat(0, 0, 1600, 900, 'var(--accent)')}${big
 
 // Plays panels one after another. Click anywhere to jump to the next one, Skip to leave them all.
 async function panels(list) {
-  for (const [i, { art, label, seconds = 2.2, sound }] of list.entries()) {
+  for (const [i, { art, label, seconds = 2.6, sound }] of list.entries()) {
     let left = seconds;
     if (sound) play(sound);
     const how = await scene(`<g class="btn" data-do="next"><rect width="1600" height="900" opacity="0"/>${art}</g>${i ? '' : `<g pointer-events="none">${box(1070, 798, 270, 56, INK, 28)}${text(isTouch() ? 'Tap to go on' : 'Click to go on', 1205, 836, 30, { fill: '#fff' })}</g>`}${skip()}`, { label, className: 'panel', tick(dt, s) { left -= dt; if (left <= 0) s.done('next'); } });
@@ -50,28 +51,19 @@ async function panels(list) {
   }
 }
 
-export const introScene = () => panels([
-  { label: 'You open the classroom door. Class already started.', seconds: 1.8, sound: 'door', art: `${flat(0, 0, 1600, 900, '#8fd9cf')}${flat(0, 730, 1600, 170, 'var(--floor)')}${line('M0 730 H1600', INK, 9)}
-    ${box(90, 110, 780, 330, '#1f6b57', 14)}${text('Presentations today', 480, 250, 62, { fill: '#fff' })}${line('M220 330 H740', '#8fd9cf', 10)}
-    ${box(1130, 170, 330, 560, 'var(--dark)', 8)}${shape('M1460 170 L1560 130 L1560 790 L1460 730 Z', 'var(--door)')}<g class="peek">${at(person({ ...MESS, bag: true }), 1290, 760, 0.72)}</g>
-    <circle cx="1000" cy="200" r="76" fill="#fff" ${S}/>${line('M1000 200 L1040 222', INK, 10)}${line('M1000 200 V146', '#f0322b', 8)}
-    ${[230, 520, 810].map((x, i) => at(person({ top: ['sweater', 'tee', 'floral'][i], bottom: 'jeans', ...KIDS[i] }), x, 960, 0.62) + box(x - 150, 740, 300, 30, '#f7c948', 8)).join('')}` },
-  { label: 'Everyone looks at you.', seconds: 1.4, art: `${rays(800, 430, 'var(--accent)', 'var(--accentB)')}${at(person({ ...MESS, bag: true }), 800, 880, 1.06)}
-    ${[[180, 200], [330, 470], [170, 710], [1420, 180], [1270, 440], [1400, 640]].map(([x, y], i) => `<g class="pop" style="animation-delay:${i * 0.12}s"><ellipse cx="${x}" cy="${y}" rx="96" ry="62" fill="#fff" ${S}/><circle cx="${x + (x < 800 ? 36 : -36)}" cy="${y}" r="30" fill="${INK}"/></g>`).join('')}` },
-  { label: 'Ugh.', sound: 'bad', seconds: 1.1, art: `${flat(0, 0, 1600, 900, YELLOW)}${bust(MESS, 460, 300, 680)}<g class="pop">${big('UGH.', 800, 270, 270, { turn: -5, edge: 44 })}</g>` },
-  { label: 'Rewind to 7:00.', sound: 'rewind', seconds: 1.4, art: `${rays(800, 450, NIGHT, '#3a3488')}${big('8:31', 330, 490, 130)}${line('M720 370 L620 450 L720 530', YELLOW, 34)}${line('M860 370 L760 450 L860 530', YELLOW, 34)}<g class="pop">${big('7:00', 1220, 540, 250, { fill: YELLOW, edge: 40 })}</g>` },
-]);
-
+// Small bits of acting for the school scenes: you walk in, and people turn to look at you.
+const walkIn = (art, from = 'left') => `<g class="walk-in from-${from}"><g class="waddle">${art}</g></g>`;
+const turning = (art, to = 'left') => `<g class="turning to-${to}">${art}</g>`;
 const REACTIONS = {
   teeth: (look, m) => ({ label: m.teeth < 0.4 ? 'Someone smells your breath. Ew.' : 'You only half brushed. Someone can tell.', sound: 'bad', art: `${flat(0, 0, 1600, 900, 'var(--hall)')}${flat(0, 760, 1600, 140, 'var(--floor)')}${line('M0 760 H1600', INK, 9)}${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => box(20 + i * 200, 90, 180, 670, i % 2 ? '#7cc4ff' : '#2f6fed', 6) + line(`M${60 + i * 200} 150 h100 M${60 + i * 200} 184 h100`, INK, 7)).join('')}
-    ${at(person(look), 460, 850, 0.9)}<path d="M600 330 q50 -50 100 0 t100 0 M600 390 q50 -50 100 0 t100 0" fill="none" stroke="#5ccf5a" stroke-width="24" stroke-linecap="round"/>${at(person({ top: 'tee', bottom: 'jeans', shoes: 'sneakers', mood: 'stressed', ...KIDS[1] }), 1180, 850, 0.9, 1, 8)}<g class="pop">${m.teeth < 0.4 ? bubble('ew.', 1000, 190, 200, 64) : bubble('did you have… garlic?', 1000, 190, 520, 46)}</g>` }),
-  clothes: (look, m) => ({ label: 'Two classmates look at your outfit. Is that on purpose?', art: `${flat(0, 0, 1600, 900, '#ff9ec4')}${flat(0, 760, 1600, 140, '#e36a9f')}${line('M0 760 H1600', INK, 9)}${at(person(look), 400, 860, 0.92)}${at(person({ top: 'hoodie', bottom: 'jeans', shoes: 'hightops', ...KIDS[0] }), 1000, 850, 0.86)}${at(person({ top: 'sweater', bottom: 'trousers', shoes: 'loafers', ...KIDS[2] }), 1300, 850, 0.86)}<g class="pop">${m.outfit.bottom === 'pajamas' ? bubble('are those pajamas?', 760, 120, 470, 44) : bubble('is that on purpose?', 760, 120, 470, 44)}</g><g class="pop" style="animation-delay:.7s">${bubble('kind of iconic', 1340, 170, 350, 40)}</g>` }),
-  hair: (look, m) => ({ label: 'Your hair still looks slept on, and someone noticed.', art: `${flat(0, 0, 1600, 900, 'var(--tile)')}${bust(look, 120, 130, 620)}${bust({ top: 'sweater', ...KIDS[2] }, 880, 160, 600)}<g class="pop">${m.hair > 0.4 ? bubble('you missed a bit', 1140, 90, 430, 48) : bubble('did you just wake up?', 1140, 90, 540, 48)}</g>` }),
-  liner: (look) => ({ label: 'Your eyeliner is uneven. Are you winking at me?', art: `${flat(0, 0, 1600, 900, 'var(--hall)')}${bust(look, 120, 160, 600)}${bust({ top: 'tee', ...KIDS[1] }, 880, 160, 600)}<g class="pop">${bubble('are you winking at me?', 1120, 90, 580, 48)}</g>` }),
-  greatLiner: (look) => ({ label: 'Someone loves your eyeliner.', sound: 'good', art: `${rays(420, 420, '#ffd1e4', '#ffe1ee')}${bust(look, 120, 160, 600)}${bust({ top: 'floral', ...KIDS[2] }, 880, 160, 600)}<g class="pop">${bubble('okay, your EYELINER?', 1120, 90, 560, 48)}</g>` }),
-  socks: (look, m) => ({ label: 'Your socks do not match, and someone noticed.', art: `${flat(0, 0, 1600, 900, 'var(--tile)')}${flat(0, 760, 1600, 140, 'var(--floor)')}${line('M0 760 H1600', INK, 9)}${sockAt(m.socks[0], 420, 430, 3.2, -4)}${sockAt(m.socks[1], 900, 430, 3.2, 5)}${at(person({ top: 'tank', bottom: 'jeans', shoes: 'sneakers', ...KIDS[0] }), 1370, 850, 0.84)}<g class="pop">${bubble('new trend?', 1330, 130, 290, 46)}</g>` }),
-  hungry: (look) => ({ label: 'Your stomach growls during a silent test.', sound: 'growl', art: `${flat(0, 0, 1600, 900, '#8fd9cf')}${box(150, 70, 700, 240, '#1f6b57', 14)}${text('Test. No talking.', 500, 212, 60, { fill: '#fff' })}${at(person({ ...look, bag: false, mood: 'stressed' }), 800, 1010, 0.95)}${box(520, 690, 560, 50, '#f7c948', 12)}${line('M560 740 V900', INK, 16)}${line('M1040 740 V900', INK, 16)}${at(person({ top: 'tee', bottom: 'jeans', ...KIDS[0] }), 250, 990, 0.8)}${at(person({ top: 'tank', bottom: 'jeans', ...KIDS[2] }), 1350, 990, 0.8)}<g class="pop">${big('GRRROWL', 800, 840, 150, { fill: YELLOW, turn: -6, edge: 32 })}</g>` }),
-  nothing: (look) => ({ label: 'Nobody notices anything. That is the win.', sound: 'good', art: `${flat(0, 0, 1600, 900, '#8fd9cf')}${flat(0, 760, 1600, 140, 'var(--floor)')}${line('M0 760 H1600', INK, 9)}${KIDS.map((k, i) => at(person({ top: ['tee', 'hoodie', 'floral'][i], bottom: 'jeans', shoes: 'sneakers', ...k }), 260 + i * 270, 850, 0.84)).join('')}${at(person(look), 1260, 860, 0.92)}<g class="pop">${bubble('morning!', 520, 130, 260, 46)}</g>` }),
+    ${walkIn(at(person(look), 460, 850, 0.9))}<path d="M600 330 q50 -50 100 0 t100 0 M600 390 q50 -50 100 0 t100 0" fill="none" stroke="#5ccf5a" stroke-width="24" stroke-linecap="round"/>${turning(at(person({ top: 'tee', bottom: 'jeans', shoes: 'sneakers', mood: 'stressed', ...KIDS[1] }), 1180, 850, 0.9, 1, 8))}<g class="pop late">${m.teeth < 0.4 ? bubble('ew.', 1000, 190, 200, 64) : bubble('did you have… garlic?', 1000, 190, 520, 46)}</g>` }),
+  clothes: (look, m, { slot, words } = outfitFlaw(m)) => ({ label: `A classmate looks at your outfit: ${words}`, seconds: 3, art: `${flat(0, 0, 1600, 900, '#ff9ec4')}${flat(0, 760, 1600, 140, '#e36a9f')}${line('M0 760 H1600', INK, 9)}${walkIn(at(person(look), 400, 860, 0.92))}${turning(at(person({ top: 'hoodie', bottom: 'jeans', shoes: 'hightops', ...KIDS[0] }), 1000, 850, 0.86))}${turning(at(person({ top: 'sweater', bottom: 'trousers', shoes: 'loafers', ...KIDS[2] }), 1300, 850, 0.86))}<g class="pop late"><ellipse cx="400" cy="${{ top: 450, bottom: 650, shoes: 838 }[slot]}" rx="${{ top: 165, bottom: 130, shoes: 135 }[slot]}" ry="${{ top: 135, bottom: 140, shoes: 48 }[slot]}" fill="none" stroke="${YELLOW}" stroke-width="13" stroke-dasharray="26 16"/>${bubble(words, 800, 120, words.length * 23 + 90, 44)}</g><g class="pop" style="animation-delay:.7s">${bubble('kind of iconic', 1340, 170, 350, 40)}</g>` }),
+  hair: (look, m) => ({ label: 'Your hair still looks slept on, and someone noticed.', art: `${flat(0, 0, 1600, 900, 'var(--tile)')}${walkIn(bust(look, 120, 130, 620))}${turning(bust({ top: 'sweater', ...KIDS[2] }, 880, 160, 600))}<g class="pop late">${m.hair > 0.4 ? bubble('you missed a bit', 1140, 90, 430, 48) : bubble('did you just wake up?', 1140, 90, 540, 48)}</g>` }),
+  liner: (look) => ({ label: 'Your eyeliner is uneven. Are you winking at me?', art: `${flat(0, 0, 1600, 900, 'var(--hall)')}${walkIn(bust(look, 120, 160, 600))}${turning(bust({ top: 'tee', ...KIDS[1] }, 880, 160, 600))}<g class="pop late">${bubble('are you winking at me?', 1120, 90, 580, 48)}</g>` }),
+  greatLiner: (look) => ({ label: 'Someone loves your eyeliner.', sound: 'good', art: `${rays(420, 420, '#ffd1e4', '#ffe1ee')}${walkIn(bust(look, 120, 160, 600))}${turning(bust({ top: 'floral', ...KIDS[2] }, 880, 160, 600))}<g class="pop late">${bubble('okay, your EYELINER?', 1120, 90, 560, 48)}</g>` }),
+  socks: (look, m) => ({ label: 'Your socks do not match, and someone noticed.', art: `${flat(0, 0, 1600, 900, 'var(--tile)')}${flat(0, 760, 1600, 140, 'var(--floor)')}${line('M0 760 H1600', INK, 9)}${sockAt(m.socks[0], 420, 430, 3.2, -4)}${sockAt(m.socks[1], 900, 430, 3.2, 5)}${turning(at(person({ top: 'tank', bottom: 'jeans', shoes: 'sneakers', ...KIDS[0] }), 1370, 850, 0.84))}<g class="pop late">${bubble('new trend?', 1330, 130, 290, 46)}</g>` }),
+  hungry: (look) => ({ label: 'Your stomach growls during a silent test.', sound: 'growl', art: `${flat(0, 0, 1600, 900, '#8fd9cf')}${box(150, 70, 700, 240, '#1f6b57', 14)}${text('Test. No talking.', 500, 212, 60, { fill: '#fff' })}${at(person({ ...look, bag: false, mood: 'stressed' }), 800, 1010, 0.95)}${box(520, 690, 560, 50, '#f7c948', 12)}${line('M560 740 V900', INK, 16)}${line('M1040 740 V900', INK, 16)}${turning(at(person({ top: 'tee', bottom: 'jeans', ...KIDS[0] }), 250, 990, 0.8), 'right')}${turning(at(person({ top: 'tank', bottom: 'jeans', ...KIDS[2] }), 1350, 990, 0.8))}<g class="pop">${big('GRRROWL', 800, 840, 150, { fill: YELLOW, turn: -6, edge: 32 })}</g>` }),
+  nothing: (look) => ({ label: 'Nobody notices anything. That is the win.', sound: 'good', art: `${flat(0, 0, 1600, 900, '#8fd9cf')}${flat(0, 760, 1600, 140, 'var(--floor)')}${line('M0 760 H1600', INK, 9)}${KIDS.map((k, i) => turning(at(person({ top: ['tee', 'hoodie', 'floral'][i], bottom: 'jeans', shoes: 'sneakers', ...k }), 260 + i * 270, 850, 0.84), 'right')).join('')}${walkIn(at(person(look), 1260, 860, 0.92), 'right')}<g class="pop late">${bubble('morning!', 520, 130, 260, 46)}</g>` }),
 };
 export const schoolScene = (m, look) => panels(reactions(m).map((id) => REACTIONS[id](look, m)));
 
@@ -94,8 +86,8 @@ export function receiptScene(m, look) {
 }
 
 export const lockIn = (late) => panels([
-  ...(late ? [{ label: 'Ugh.', sound: 'bad', seconds: 1.1, art: `${rays(800, 430, 'var(--accent)', 'var(--accentB)')}${bust({ ...MESS, liner: [], top: 'hoodie' }, 460, 300, 680)}<g class="pop">${big('UGH.', 800, 270, 270, { turn: -5, edge: 44 })}</g>` }] : []),
-  { label: late ? 'Not tomorrow.' : 'Tomorrow, easier.', sound: 'good', seconds: 1.5, art: `${rays(800, 520, NIGHT, '#3a3488')}${bust({ mood: 'calm' }, 480, 290, 640)}<g class="pop">${big(late ? 'Not tomorrow.' : 'Tomorrow, easier.', 800, 220, late ? 170 : 150, { fill: YELLOW, turn: -3, edge: 36 })}</g>` },
+  ...(late ? [{ label: 'Ugh.', sound: 'bad', seconds: 1.1, art: `${rays(800, 430, 'var(--accent)', 'var(--accentB)')}<g class="no">${bust({ ...MESS, liner: [], top: 'hoodie' }, 460, 300, 680)}</g><g class="pop">${big('UGH.', 800, 270, 270, { turn: -5, edge: 44 })}</g>` }] : []),
+  { label: late ? 'Not tomorrow.' : 'Tomorrow, easier.', sound: 'good', seconds: 1.5, art: `${rays(800, 520, NIGHT, '#3a3488')}<g class="yes">${bust({ mood: 'calm' }, 480, 290, 640)}</g><g class="pop">${big(late ? 'Not tomorrow.' : 'Tomorrow, easier.', 800, 220, late ? 170 : 150, { fill: YELLOW, turn: -3, edge: 36 })}</g>` },
 ]);
 
 export async function night() {
