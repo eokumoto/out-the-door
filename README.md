@@ -2,6 +2,8 @@
 
 A small browser game about being late in the morning.
 
+**Play it:** https://out-the-door-beta.vercel.app
+
 It's Monday. You went to bed too late, so your hand hits snooze by itself. You can't decide what to wear, the socks are in a giant pile, someone is in the bathroom, and the toast is burning. You have to be out the door by 7:40.
 
 Afterwards you get a receipt that shows where every minute went. Then you lock in: you get 30 minutes on Monday night to spend on things like laying out clothes or pairing socks, and you try the same morning again on Tuesday.
