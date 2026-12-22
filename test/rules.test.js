@@ -103,8 +103,18 @@ test('a phone out of reach stops the snoozing, not the tiredness', () => {
   assert.ok(!R.isGroggy({ ...m, clock: m.alarm + m.groggy }));
 });
 
-test('keys are always somewhere you can look', () => {
-  for (let i = 0; i < 40; i++) assert.ok(R.KEY_SPOTS[R.newMorning(0).keysAt]);
+test('keys are always in something you can open', () => {
+  for (let i = 0; i < 40; i++) assert.ok(R.CUPBOARDS[R.newMorning(0).keysAt]);
+});
+
+test('each breakfast has its own upside', () => {
+  const tired = { ...R.newMorning(1, Object.keys(R.PREP)) };
+  assert.equal(R.pace(tired), R.GROGGY.walk);
+  assert.equal(R.pace({ ...tired, ate: 'pancake' }), R.PANCAKE_PACE);
+  assert.equal(R.pace({ ...tired, ate: 'toast' }), R.GROGGY.walk);
+  assert.ok(R.reactions({ ...perfect(), ate: 'banana' }).includes('hungry'));
+  assert.ok(!R.reactions({ ...perfect(), ate: 'toast' }).includes('hungry'));
+  assert.deepEqual([428, 422, 415].map((at) => R.toastState({ clock: 430 }, at)), ['cooking', 'ready', 'burnt']);
 });
 
 test('the sock pile has exactly two of every style', async () => {

@@ -1,8 +1,9 @@
 // One morning in the house, from the alarm to the front door.
 import { line, shape, INK } from './art/people.js';
-import { keys as keysArt } from './art/kit.js';
+import { keys as keysArt, puff, toast as toastArt } from './art/kit.js';
+import { opened } from './art/cupboards.js';
 import { FLOOR_Y } from './art/townhouse.js';
-import { DONE, GROGGY, KEY_SPOTS, LEAVE_BY, MINUTES_PER_SECOND, SIBLING, WAKE, LAST_NIGHT, bedtime, formatTime, isGroggy, newMorning, spend } from './rules.js';
+import { CUPBOARDS, DONE, GROGGY, LEAVE_BY, MINUTES_PER_SECOND, SIBLING, WAKE, LAST_NIGHT, bedtime, formatTime, isGroggy, newMorning, pace, randomCupboard, spend, toastState } from './rules.js';
 import { BATHROOM_DOOR } from './world.js';
 import { $, isPaused, pick, say } from './ui.js';
 import { music, play } from './sound.js';
@@ -28,9 +29,10 @@ export const lookOf = (m) => ({ ...m.outfit, socks: m.socks, liner: m.liner, blu
 export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup: wearsMakeup = true, saved = null, keep, onStart }) {
   return new Promise((finish) => {
     const m = saved?.m ?? newMorning(dayIndex, prep, dayIndex === 0 ? LAST_NIGHT : bedtime(prep), wake);
+    if (!(m.keysAt in CUPBOARDS)) Object.assign(m, { keysAt: randomCupboard(), looked: [] }); // saved before cupboards opened
     if (!wearsMakeup) Object.assign(m, { liner: ['none', 'none'], blush: 0, lips: false });
     const madeUp = () => m.liner[0] !== 'none' || m.blush > 0 || m.lips;
-    let busy = true, over = false, scrolling = false, sleepy = false, todoWas = '', spotKey = '', knocks = 0, last = performance.now();
+    let busy = true, over = false, scrolling = false, toastAt = saved?.toastAt ?? null, toastWas = '', sleepy = false, todoWas = '', spotKey = '', knocks = 0, last = performance.now();
     let leaves = saved?.leaves ?? SIBLING.enters + SIBLING.stays, buzzAt = m.clock + 9 + Math.random() * 3, buzzLeft = 0, left = saved?.left ?? false;
     const sister = world.doll({ top: 'tank', bottom: 'shorts', armUp: true, style: 'buns' });
     sister.x = 1240; sister.y = FLOOR_Y[0];
@@ -60,21 +62,33 @@ export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup:
         say(['“HURRY UP!”  “I JUST GOT IN HERE!”', '“HURRY UP!!”  “OKAY, OKAY!”', '“PLEASE!!!”  “You’re so dramatic.”'][Math.min(2, knocks - 1)], 2.6);
       },
       leaveHer() { say('Fine. Something else first.'); world.player.x -= 40; world.player.face = -1; },
-      banana() { m.ate = 'banana'; game.spend('food', 1); play('pop'); say('Breakfast is a banana. It’s fine. You’re fine.', 3); },
-      ...Object.fromEntries(Object.keys(KEY_SPOTS).map((id) => [id, () => look(id)])),
+      banana() { m.ate = 'banana'; game.spend('food', 0.5); play('pop'); say('Gone in three bites. You’ll be hungry again by ten.', 3); },
+      cook() { toastAt = m.clock; game.spend('food', 0.5); play('click'); say('Go do something else. Listen for the pop.', 3); },
+      eat() { m.ate = toastState(m, toastAt) === 'burnt' ? 'burnt' : 'toast'; toastAt = null; game.spend('food', 1.5); play(m.ate === 'burnt' ? 'bad' : 'good'); say(m.ate === 'burnt' ? 'Crunchy. Mostly charcoal.' : 'Warm toast. Things are okay.'); },
+      toss() { toastAt = null; play('toss'); say('Into the bin.'); },
       hook() { m.keys = true; game.spend('keys', 0.3); play('good'); say('Right where you left them.'); },
       phone: async () => { hush(); scrolling = true; await run(TASKS.phone); scrolling = false; },
       go() { over = true; world.freeze(true); play('door'); end(); },
     };
     const hush = () => { buzzLeft = 0; $('note').hidden = true; buzzAt = m.clock + 6 + Math.random() * 4; };
 
-    // Your keys are in one of these places, a different one each morning.
-    function look(id) {
+    // Click something in the room to open it. The keys are in one of them, a different one each morning.
+    const searching = () => !m.keys && !prep.includes('keys');
+    function open(id) {
+      if (busy || over || !searching()) return;
+      const { box: [x, , w], story, nope } = CUPBOARDS[id], here = id === m.keysAt;
+      if (!world.inReach(x + w / 2, story)) { say('Too far. Walk over there first.', 1.8); return; }
+      if (m.looked.includes(id)) {
+        if (!here) return;
+        m.keys = true; play('good'); say('KEYS! Got them.');
+        return;
+      }
       m.looked.push(id);
-      game.spend('keys', 0.8);
-      if (id === m.keysAt) { m.keys = true; play('good'); say('KEYS! Of course they were here.', 3); return; }
-      play('toss');
-      say(m.looked.length === 3 ? `${KEY_SPOTS[id].nope} Wait. You had them in the ${KEY_SPOTS[m.keysAt].room}!` : KEY_SPOTS[id].nope, m.looked.length === 3 ? 5 : 2.6);
+      game.spend('keys', 0.6);
+      play(here ? 'pop' : 'click');
+      if (here) say('There they are! Grab them.', 4);
+      else if (m.looked.length === 4) say(`${nope} Wait, didn’t you leave them in the ${CUPBOARDS[m.keysAt].room}?`, 5);
+      else say(nope, 2);
     }
     const use = (id) => { if (!busy && !over) USE[id]?.(); };
 
@@ -86,9 +100,10 @@ export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup:
       if (occupied()) list.push({ id: 'door', icon: 'knock', x: BATHROOM_DOOR - 30, story: 0, h: 405, busy: true, actions: [['knock', 'HURRY UP!'], ['leaveHer', 'Leave her be']] });
       else if (m.shower < DONE) list.push({ id: 'shower', icon: 'shower', x: 2215, story: 0, h: 400, actions: [['shower', 'Take a shower']] });
       if (!occupied()) list.push({ id: 'sink', icon: m.teeth < DONE ? 'teeth' : m.hair < DONE ? 'hair' : 'makeup', x: 1800, story: 0, h: 400, done: m.teeth >= DONE && m.hair >= DONE && (madeUp() || !wearsMakeup), actions: [...(m.teeth < DONE ? [['teeth', 'Brush teeth']] : []), ...(m.hair < DONE ? [['hair', 'Brush hair']] : []), ...(wearsMakeup ? [['makeup', madeUp() ? 'Redo makeup' : 'Makeup']] : [])] });
-      if (!m.ate) list.push({ id: 'stove', icon: 'food', x: 470, story: 1, h: 400, actions: [['breakfast', prep.includes('breakfast') ? 'Cook a pancake' : 'Make a pancake'], ['banana', 'Just grab a banana']] });
+      const t = toastState(m, toastAt);
+      if (!m.ate && t === 'empty') list.push({ id: 'breakfast', icon: 'food', x: 560, story: 1, h: 430, actions: [['breakfast', 'Pancake', 'slow, then you’re faster'], ['cook', 'Toast', 'cooks while you’re busy'], ['banana', 'Banana', 'instant, hungry later']] });
+      else if (!m.ate && t !== 'cooking') list.push({ id: 'toaster', icon: 'toast', x: 272, story: 1, h: 430, actions: t === 'ready' ? [['eat', 'Eat toast']] : [['eat', 'Eat it anyway'], ['toss', 'Throw it out']] });
       if (!m.keys && prep.includes('keys')) list.push({ id: 'hook', icon: 'keys', x: 1872, story: 1, h: 405, actions: [['hook', 'Grab your keys']] });
-      else if (!m.keys) for (const [id, k] of Object.entries(KEY_SPOTS)) if (!m.looked.includes(id)) list.push({ id, icon: 'look', small: true, x: k.x, story: k.story, h: 330, actions: [[id, 'Keys?']] });
       list.push({ id: 'exit', icon: 'exit', x: 2157, story: 1, h: 405, exit: true, actions: [['go', m.keys ? 'Leave' : 'Leave without keys']] });
       return list;
     }
@@ -97,28 +112,41 @@ export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup:
       const lock = occupied() ? `${shape(`M${BATHROOM_DOOR + 6} ${FLOOR_Y[0]} V${FLOOR_Y[0] - 330} h24 V${FLOOR_Y[0]} Z`, 'var(--door)')}${line(`M${BATHROOM_DOOR - 4} ${FLOOR_Y[0] - 150} v26`, '#ffe04a', 12)}<g transform="translate(${BATHROOM_DOOR + 44} ${FLOOR_Y[0] - 452})"><rect width="196" height="58" rx="14" fill="#f0322b" stroke="${INK}" stroke-width="6"/><text x="98" y="40" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="31" fill="#fff">OCCUPIED</text></g>
         ${[0, 1, 2, 3, 4].map((i) => line(`M${2206 + i * 14} ${FLOOR_Y[0] - 330} v${190 - i * 6}`, '#7cc4ff', 4)).join('')}` : '';
       const hook = prep.includes('keys') && !m.keys ? keysArt(1872, FLOOR_Y[1] - 285, 0.8) : '';
-      return lock + hook;
+      const t = toastState(m, toastAt), f = FLOOR_Y[1];
+      const toaster = t === 'cooking' ? `<g class="smoke">${line(`M252 ${f - 246} q-10 -13 0 -26 M292 ${f - 246} q-10 -13 0 -26`, '#fff', 7)}</g><text x="335" y="${f - 262}" font-family="Figtree" font-weight="800" font-size="32" fill="#fff" stroke="${INK}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">toasting…</text>`
+        : t === 'empty' ? '' : `${toastArt(238, f - 268, 0.68, t === 'burnt' ? '#3a2a30' : '#e8a04c')}${t === 'burnt' ? `<g class="smoke">${puff(272, f - 260)}</g>` : ''}`;
+      const doors = m.looked.map((id) => opened(id, CUPBOARDS[id])).join('');
+      return doors + lock + hook + toaster;
     }
 
     function refresh() {
-      const list = spotsNow(), key = JSON.stringify([list.map((s) => [s.id, s.done, s.actions]), occupied()]);
+      const list = spotsNow(), key = JSON.stringify([list.map((s) => [s.id, s.done, s.actions]), occupied(), toastState(m, toastAt), m.looked.length, m.keys]);
       if (key === spotKey) return;
       spotKey = key;
       world.setSpots(list);
       world.fx(houseArt());
       world.lockBathroom(occupied());
+      const [kx, ky, kw, kh] = CUPBOARDS[m.keysAt].box, spotted = searching() && m.looked.includes(m.keysAt);
+      world.setCupboards(searching() ? Object.fromEntries(Object.entries(CUPBOARDS).filter(([id]) => !m.looked.includes(id) || id === m.keysAt)) : {}, spotted ? `<g class="wiggle">${keysArt(kx + kw / 2, ky + kh * 0.45, 1.1)}</g>` : ''); // in front of you, so you can see them
     }
 
     function hud() {
       $('clock').textContent = formatTime(m.clock);
       $('clock').classList.toggle('late', Math.floor(m.clock) >= LEAVE_BY);
-      const todo = [['Get dressed', m.dressed], ['Brush teeth', m.teeth >= DONE, m.teeth > 0.1], ['Brush hair', m.hair >= DONE, m.hair > 0.1], ['Find socks', m.socks.length > 0], ['Shower', m.shower >= DONE, m.shower > 0], ['Eat something', m.ate !== null], ['Find keys', m.keys], ...(wearsMakeup ? [['Makeup', madeUp()]] : [])]
+      const todo = [['Get dressed', m.dressed], ['Brush teeth', m.teeth >= DONE, m.teeth > 0.1], ['Brush hair', m.hair >= DONE, m.hair > 0.1], ['Find socks', m.socks.length > 0], ['Shower', m.shower >= DONE, m.shower > 0], [toastState(m, toastAt) === 'cooking' ? 'Eat something <small>toasting</small>' : 'Eat something', m.ate !== null], [searching() ? 'Find keys <small>open things</small>' : prep.includes('keys') ? 'Grab keys' : 'Find keys', m.keys], ...(wearsMakeup ? [['Makeup', madeUp()]] : [])]
         .map(([name, done, half]) => `<li class="${done ? 'done' : half ? 'half' : ''}">${name}${half && !done ? ' <small>kind of</small>' : ''}</li>`).join('');
       if (todo !== todoWas) { todoWas = todo; $('todo').innerHTML = todo; }
+      const t = toastState(m, toastAt);
+      $('toast').hidden = m.ate !== null || t === 'empty' || t === 'cooking';
+      $('toast').textContent = t === 'burnt' ? 'Something’s burning' : 'Toast is ready!';
+      $('toast').className = `chip ${t}`;
     }
 
     function background(dt) {
       // Runs while you walk and while you're busy with something else.
+      const t = toastState(m, toastAt);
+      if (t !== toastWas) { if (t === 'ready') play('pop'); if (t === 'burnt') play('bad'); toastWas = t; }
+      world.pace = pace(m);
       if (!scrolling) {
         if (buzzLeft > 0) {
           buzzLeft -= dt;
@@ -128,7 +156,6 @@ export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup:
       }
       if (isGroggy(m) !== sleepy) {
         sleepy = !sleepy;
-        world.pace = sleepy ? GROGGY.walk : 1;
         world.dress(lookOf(m));
         if (!sleepy && !busy) say('Okay. You’re finally awake.');
       }
@@ -180,17 +207,19 @@ export function playMorning(world, dayIndex, prep, { alarm: wake = WAKE, makeup:
     };
     $('note').onclick = () => { if (busy) { hush(); play('toss'); } else use('phone'); }; // busy hands swipe it away
     addEventListener('keydown', keys);
-    const snapshot = () => keep({ m, x: world.player.x, story: world.player.story, leaves, left });
+    const snapshot = () => keep({ m, x: world.player.x, story: world.player.story, toastAt, leaves, left });
     const keeping = setInterval(snapshot, 1000);
     world.keep = () => { if (!over) snapshot(); };
 
     (async () => {
       world.use = use;
+      world.open = open;
       $('world').hidden = false;
       world.resize();
       world.reset(saved?.x ?? 480, saved?.story ?? 0);
       world.dress(lookOf(m));
       world.setSpots([]);
+      world.setCupboards({});
       world.fx('');
       world.pace = 1;
       world.freeze(true);

@@ -6,6 +6,7 @@ export const LEAVE_BY = 7 * 60 + 40;
 export const MINUTES_PER_SECOND = 0.25; // 40 game minutes last 160 real seconds
 export const SNOOZE_MINUTES = 6;
 export const MAX_SNOOZES = 4;
+export const TOAST = { cook: 6, burn: 13 }; // minutes after pushing the lever
 export const PANCAKE = { good: 5, burnt: 8 }; // seconds of heat per side
 export const SIBLING = { enters: WAKE + 7, stays: 13 };
 
@@ -99,19 +100,23 @@ export function formatTime(minutes) {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 }
 
-// Where keys end up. `x` and `story` are places in the house.
-export const KEY_SPOTS = {
-  nightstand: { room: 'bedroom', x: 418, story: 0, nope: 'Just three chargers.' },
-  washer: { room: 'laundry room', x: 1240, story: 0, nope: 'Just fluff.' },
-  fridge: { room: 'kitchen', x: 105, story: 1, nope: 'Why would they be in the fridge?' },
-  table: { room: 'kitchen', x: 770, story: 1, nope: 'Just crumbs.' },
-  plant: { room: 'living room', x: 1590, story: 1, nope: 'Just dirt.' },
-  coat: { room: 'hall by the front door', x: 1740, story: 1, nope: 'Just an old receipt.' },
-  shoes: { room: 'hall by the front door', x: 1890, story: 1, nope: 'Just a pebble.' },
+// Everything you can open. Your keys are in one of them. `box` is [x, y, width, height] in the house.
+export const CUPBOARDS = {
+  nightstand: { type: 'drawer', room: 'bedroom', story: 0, box: [376, 378, 84, 92], nope: 'Just chargers.' },
+  washer: { type: 'drum', room: 'laundry room', story: 0, box: [1198, 284, 160, 186], nope: 'Just a wet sock.' },
+  dryer: { type: 'drum', room: 'laundry room', story: 0, box: [1370, 284, 160, 186], nope: 'Just fluff.' },
+  vanity: { type: 'door', room: 'bathroom', story: 0, box: [1712, 356, 172, 114], nope: 'Just old shampoo.' },
+  fridge: { type: 'fridge', room: 'kitchen', story: 1, box: [30, 634, 150, 350], nope: 'Why would they be in the fridge?' },
+  cupboardLeft: { type: 'door', room: 'kitchen', story: 1, box: [230, 584, 130, 140], nope: 'Just mugs.' },
+  cupboardRight: { type: 'door', room: 'kitchen', story: 1, box: [360, 584, 130, 140], nope: 'Just jam.' },
+  counterLeft: { type: 'door', room: 'kitchen', story: 1, box: [214, 856, 100, 128], nope: 'Just a pot.' },
+  counterRight: { type: 'door', room: 'kitchen', story: 1, box: [514, 856, 100, 128], nope: 'Just dish soap.' },
+  stairs: { type: 'wood', room: 'closet under the stairs', story: 1, box: [1030, 814, 104, 170], nope: 'Just a broom.' },
 };
+export const randomCupboard = () => { const all = Object.keys(CUPBOARDS); return all[Math.floor(Math.random() * all.length)]; };
 
 export function newMorning(dayIndex, prep = [], bed = bedtime(prep), alarm = WAKE) {
-  const spots = Object.keys(KEY_SPOTS), { snoozes, groggy } = tiredness(bed, alarm, prep);
+  const { snoozes, groggy } = tiredness(bed, alarm, prep);
   return {
     bed,
     alarm,
@@ -130,11 +135,11 @@ export function newMorning(dayIndex, prep = [], bed = bedtime(prep), alarm = WAK
     blush: 0, // 1, or 2 when it's too much
     lips: false,
     socks: [],
-    ate: null, // 'pancake', 'burnt', 'raw' or 'banana'
+    ate: null, // 'pancake', 'toast', 'banana', or 'burnt' and 'raw' when it went wrong
     shower: prep.includes('shower') ? 1 : 0, // 0 to 1, like teeth
     keys: false,
-    keysAt: spots[Math.floor(Math.random() * spots.length)],
-    looked: [],
+    keysAt: randomCupboard(),
+    looked: [], // what you've opened so far
     ledger: {},
   };
 }
@@ -170,7 +175,15 @@ export function bestOutfit(day) {
 export const handShake = (m) => 0.8 + (sleepFor(m.bed, m.alarm) < ENOUGH_SLEEP ? 0.8 : 0);
 
 export const cooked = (heat) => (heat < PANCAKE.good ? 'raw' : heat < PANCAKE.burnt ? 'good' : 'burnt');
-export const isGroggy = (m) => m.clock < m.alarm + m.groggy;
+export function toastState(morning, startedAt) {
+  if (startedAt === null) return 'empty';
+  const age = morning.clock - startedAt;
+  return age < TOAST.cook ? 'cooking' : age < TOAST.burn ? 'ready' : 'burnt';
+}
+// A good pancake takes the longest, and it pays you back: you're wide awake and walk faster.
+export const PANCAKE_PACE = 1.35;
+export const isGroggy = (m) => m.ate !== 'pancake' && m.clock < m.alarm + m.groggy;
+export const pace = (m) => (m.ate === 'pancake' ? PANCAKE_PACE : isGroggy(m) ? GROGGY.walk : 1);
 
 export const socksMatch = (m) => m.socks.length === 2 && m.socks[0] === m.socks[1];
 export const isLate = (m) => Math.floor(m.clock) > LEAVE_BY;
@@ -195,7 +208,7 @@ export function reactions(m) {
   if (!linerEven(m)) seen.push('liner');
   if (m.blush === 2) seen.push('blush');
   if (m.socks.length && !socksMatch(m)) seen.push('socks');
-  if (!m.ate) seen.push('hungry');
+  if (!m.ate || m.ate === 'banana') seen.push('hungry');
   if (linerEven(m) && m.liner[0] === 'clean' && m.blush < 2) seen.push('greatMakeup');
   if (!m.keys) seen.push('keys'); // you only find out when you get home
   return seen.length ? seen : ['nothing'];
@@ -226,5 +239,5 @@ export function ending(m) {
   if (m.outfit.bottom === 'pajamas') return 'pajamas';
   if (m.teeth < 0.4) return 'distance';
   if (Math.floor(m.clock) === LEAVE_BY) return 'barely';
-  return outfitScore(m) >= 4 && m.teeth >= DONE && m.hair >= DONE && m.shower >= DONE && m.keys && socksMatch(m) && m.ate === 'pancake' ? 'calm' : 'goodEnough';
+  return outfitScore(m) >= 4 && m.teeth >= DONE && m.hair >= DONE && m.shower >= DONE && m.keys && socksMatch(m) && ['pancake', 'toast'].includes(m.ate) ? 'calm' : 'goodEnough';
 }

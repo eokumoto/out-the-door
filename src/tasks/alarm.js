@@ -17,8 +17,8 @@ export async function alarm(m, game) {
         <text y="10" text-anchor="middle" font-family="Bagel Fat One" font-size="118" fill="${INK}">${formatTime(m.clock)}</text></g></g>
       <g id="blanket">${shape('M-40 1200 L-40 610 Q400 520 800 610 Q1200 520 1640 610 L1640 1200 Z', 'var(--accent)')}${line('M300 660 Q360 760 320 860', 'var(--accentB)', 16)}</g>
       <rect id="lids" width="1600" height="900" fill="#1a1026" opacity="0"/>
-      ${far ? button('Get up', 'up', 800, 710, 420, { fill: YELLOW, size: 64, h: 130 })
-        : button('Snooze', 'snooze', 560, 710, 400 + groggy * 2, { fill: YELLOW, size: 64 + groggy / 4, h: 130 + groggy }) + button('Get up', 'up', 1080 + groggy, 710, 300 - groggy, { size: 48 - groggy / 6 })}`;
+      <g id="choices">${far ? button('Get up', 'up', 800, 710, 420, { fill: YELLOW, size: 64, h: 130 })
+        : button('Snooze', 'snooze', 560, 710, 400 + groggy * 2, { fill: YELLOW, size: 64 + groggy / 4, h: 130 + groggy }) + button('Get up', 'up', 1080 + groggy, 710, 300 - groggy, { size: 48 - groggy / 6 })}</g>`;
   };
   const result = await scene(art, {
     label: 'Alarm. Snooze or get up.',
@@ -60,6 +60,7 @@ export async function alarm(m, game) {
   async function doze(s) {
     s.busy = true;
     s.find('#lids').setAttribute('opacity', '1');
+    s.find('#choices').style.display = 'none'; // eyes closed, nothing to press
     await wait(700);
     m.snoozes += 1;
     spend(m, 'snooze', SNOOZE_MINUTES);

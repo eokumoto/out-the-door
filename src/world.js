@@ -6,12 +6,12 @@ import { $, isPaused } from './ui.js';
 import { play } from './sound.js';
 
 const LEFT = -900, TOP = -720, WIDTH = 4150, HEIGHT = 2400; // the drawn area, in world units
-const SPEED = 500, REACH = 130;
+const SPEED = 500, REACH = 130, CUPBOARD_REACH = 190;
 const RUN = Math.hypot(STAIRS.bottom.x - STAIRS.top.x, STAIRS.bottom.y - STAIRS.top.y);
 const KEYS = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' };
 export const BATHROOM_DOOR = 1616;
 
-export function createWorld({ onUse }) {
+export function createWorld({ onUse, onOpen }) {
   const root = $('world'), held = new Set();
   const layer = (cls, html = '') => { const el = document.createElement('div'); el.className = `layer ${cls}`; el.innerHTML = html; root.append(el); return el; };
   const still = (art) => `<svg viewBox="${LEFT} ${TOP} ${WIDTH} ${HEIGHT}" width="100%" height="100%">${art}</svg>`;
@@ -22,6 +22,7 @@ export function createWorld({ onUse }) {
   const front = inMap('fill', still(frontLayer()));
   const fx = inMap('fill', still(''));
   const people = inMap('fill');
+  const cupboards = inMap('fill cupboards');
   const spots = inMap('fill spots');
   const shades = [...front.querySelectorAll('.shade')];
 
@@ -98,11 +99,23 @@ export function createWorld({ onUse }) {
       const d = h.story === player.story && player.stair === null && !h.hidden ? Math.abs(h.x - x) : Infinity;
       if (d < REACH && (!best || d < Math.abs(best.x - x))) best = h;
     }
+    for (const c of cupboards.querySelectorAll('[data-open]')) c.classList.toggle('reach', world.inReach(+c.dataset.x, +c.dataset.story));
     if (best !== near) {
       near?.el.classList.remove('near');
       near = best;
       near?.el.classList.add('near');
     }
+  }
+
+  // Slide the buttons when they'd end up under the to-do list or off the edge.
+  function keepInView(h) {
+    const acts = h.el.lastElementChild, from = $('left').offsetWidth + stage[0] * 0.03, to = stage[0] * 0.985;
+    acts.style.maxWidth = px(to - from);
+    const half = acts.offsetWidth / 2, x = cam ? (h.x - cam[0]) * zoom : stage[0] / 2;
+    acts.style.marginLeft = px(Math.max(from + half - x, Math.min(0, to - half - x)));
+    acts.style.transform = 'translateX(-50%)';
+    const over = $('world').getBoundingClientRect().top + 6 - acts.getBoundingClientRect().top;
+    if (over > 0) acts.style.transform = `translate(-50%, ${over}px)`;
   }
 
   const world = {
@@ -113,18 +126,23 @@ export function createWorld({ onUse }) {
     get frozen() { return frozen; },
     freeze(on) { frozen = on; if (on) held.clear(); player.step = 0; },
     lockBathroom(on) { blockBathroom = on; },
+    // Things in the rooms you can click to open: { id: { box: [x, y, w, h], story } }
+    setCupboards(all, inFront = '') {
+      cupboards.innerHTML = still(Object.entries(all).map(([id, { box: [x, y, w, h], story }]) => `<rect data-open="${id}" data-x="${x + w / 2}" data-story="${story}" x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 16}" rx="14"/>`).join('') + inFront);
+    },
+    inReach: (x, story) => player.stair === null && player.story === story && Math.abs(player.x - x) < CUPBOARD_REACH,
     fx(art) { fx.innerHTML = still(art); },
     dress(look) { you.set(look); },
-    // Each spot: { id, icon, x, story, h (height of the buttons above the floor), actions: [[id, label]], done }
+    // Each spot: { id, icon, x, story, h (height of the buttons above the floor), actions: [[id, label, note]], done }
     setSpots(list) {
       const wasNear = near?.id;
       spots.innerHTML = '';
       near = null;
       hotspots = list.map((s) => {
         const el = document.createElement('div');
-        el.className = `spot${s.done ? ' done' : ''}${s.small ? ' small' : ''}${s.id === wasNear ? ' near' : ''}`;
-        el.innerHTML = `<i class="mark">${s.done ? ICONS.done : ICONS[s.icon]}</i><div class="acts">${s.actions.map(([id, label]) => `<button data-use="${id}"></button>`).join('')}</div>`;
-        [...el.querySelectorAll('button')].forEach((b, i) => { b.textContent = s.actions[i][1]; });
+        el.className = `spot${s.done ? ' done' : ''}${s.id === wasNear ? ' near' : ''}`;
+        el.innerHTML = `<i class="mark">${s.done ? ICONS.done : ICONS[s.icon]}</i><div class="acts">${s.actions.map(([id, , note]) => `<button data-use="${id}"><span></span>${note ? `<small>${note}</small>` : ''}</button>`).join('')}</div>`;
+        [...el.querySelectorAll('button')].forEach((b, i) => { b.firstChild.textContent = s.actions[i][1]; });
         spots.append(el);
         const spot = { ...s, el, y: FLOOR_Y[s.story] - s.h };
         place(el, spot.x, spot.y);
@@ -139,6 +157,7 @@ export function createWorld({ onUse }) {
       drawDoll(you);
       lookAround();
       const [wx, wy] = cameraAt(x, y);
+      if (near) keepInView(near);
       cam = cam ? [cam[0] + (wx - cam[0]) * Math.min(1, dt * 6), cam[1] + (wy - cam[1]) * Math.min(1, dt * 6)] : [wx, wy];
       map.style.transform = `translate3d(${px((LEFT - cam[0]) * zoom)}, ${px((TOP - cam[1]) * zoom)}, 0)`;
     },
@@ -149,6 +168,7 @@ export function createWorld({ onUse }) {
     const b = e.target.closest('[data-use]');
     if (b && !frozen) { play('click'); onUse(b.dataset.use); }
   });
+  cupboards.addEventListener('click', (e) => { const c = e.target.closest('[data-open]'); if (c && !frozen) onOpen(c.dataset.open); });
   addEventListener('keydown', (e) => {
     const dir = KEYS[e.key] ?? KEYS[e.key.toLowerCase()];
     if (frozen || isPaused() || !dir) return;

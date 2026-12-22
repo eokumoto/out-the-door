@@ -40,21 +40,20 @@ async function cook(name) {
   if (await page.locator('#lumps').count()) problems.push('the batter never got smooth');
   for (const side of [0, 1]) { await page.waitForFunction(() => document.querySelector('#edge')?.getAttribute('fill') === '#d98f35', null, { timeout: 12000 }); await page.waitForTimeout(300); if (name) await shot(`${name}-${side}`); await tap('flip'); await page.waitForTimeout(150); }
 }
-// Hold the tap where the water is warm until the soap is gone.
+// Move the shower head over all the soap.
 async function wash(name) {
-  await page.mouse.move(...await toPage(1230, 700)); await page.mouse.down(); let k = 1230;
-  for (let i = 0; i < 700 && await page.locator('#needle').count(); i++) {
-    const n = await page.evaluate(() => +(document.querySelector('#needle')?.getAttribute('transform').match(/[\d.]+/)[0] ?? 1230));
-    k = Math.max(965, Math.min(1495, k + (1230 - n) * 0.25)); await page.mouse.move(...await toPage(k, 700)); await page.waitForTimeout(16);
-    if (i === 200 && name) await shot(name);
+  for (let pass = 0; pass < 4 && await page.locator('.soap').count(); pass++) for (const y of [240, 420, 660, 800]) {
+    for (let x = 520; x <= 1080 && await page.locator('.soap').count(); x += 70) { await page.mouse.move(...await toPage(x, y)); await page.waitForTimeout(110); }
+    if (name && !pass && y === 420) await shot(name);
   }
-  await page.mouse.up(); if ((await page.evaluate(() => game.m.shower)) < 1) problems.push('the shower never rinsed off');
+  if ((await page.evaluate(() => game.m.shower)) < 1) problems.push('the shower never rinsed off');
 }
-// Look everywhere until the keys turn up.
+// Open things until the keys turn up.
 async function findKeys() {
-  for (const [x, story] of [[1240, 0], [418, 0], [1590, 1], [1740, 1], [1890, 1], [770, 1], [105, 1]]) {
-    if (await page.evaluate(() => game.m.keys)) return;
-    await walkTo(x, story); const b = page.locator('.near button', { hasText: 'Keys?' }); if (await b.count()) await b.click(); else problems.push(`nothing to search at ${x}`);
+  await page.locator('[data-open=fridge]').dispatchEvent('click'); if (await page.evaluate(() => game.m.looked.length)) problems.push('opened something from far away');
+  for (const [id, x, story] of [['vanity', 1798, 0], ['dryer', 1450, 0], ['washer', 1278, 0], ['nightstand', 418, 0], ['stairs', 1082, 1], ['counterRight', 564, 1], ['cupboardRight', 425, 1], ['cupboardLeft', 295, 1], ['counterLeft', 264, 1], ['fridge', 105, 1]]) {
+    await walkTo(x, story); await page.locator(`[data-open=${id}]`).click(); await page.waitForTimeout(150); await shot(`open-${id}`);
+    if (await page.evaluate((k) => game.m.keysAt === k, id)) { await page.locator(`[data-open=${id}]`).click(); break; }
   }
   if (!await page.evaluate(() => game.m.keys)) problems.push('the keys were nowhere');
 }
@@ -68,6 +67,7 @@ await page.click('[data-do=start]');
 await page.waitForTimeout(900); await shot('intro');
 const began = Date.now(); await page.waitForSelector('[data-do=up]', { timeout: 20000 }); console.log('intro ended by itself after', Date.now() - began + 900, 'ms');
 await page.waitForTimeout(200); await shot('alarm');
+await tap('up'); await page.waitForTimeout(1700); if (await page.locator('[data-do=up]').isVisible()) problems.push('buttons show while your eyes are closed'); await shot('eyes-closed'); await page.waitForTimeout(700); if (!await page.locator('[data-do=up]').isVisible()) problems.push('the buttons never came back');
 await wakeUp();
 console.log('awake', JSON.stringify(await state()));
 await page.waitForTimeout(500); await shot('house');
@@ -86,7 +86,7 @@ await page.keyboard.press('Escape'); await page.waitForTimeout(500); if ((await 
 await page.click('#home'); await page.click('#leave'); await page.waitForSelector('[data-do=continue]'); await page.waitForTimeout(400); await shot('home-again');
 await tap('continue'); await page.waitForTimeout(700); const back = await state();
 if (Math.abs(back.x - before.x) > 60 || Math.abs(back.clock - before.clock) > 1.5 || back.outfit.top !== before.outfit.top) problems.push(`Continue lost my place: ${JSON.stringify([before, back])}`);
-await walkTo(470, 1); await use('breakfast'); await cook('kitchen'); if ((await state()).ate !== 'pancake') problems.push(`the pancake came out ${(await state()).ate}`);
+await walkTo(560, 1); await shot('kitchen'); await use('breakfast'); await cook('kitchen'); if ((await state()).ate !== 'pancake') problems.push(`the pancake came out ${(await state()).ate}`);
 await walkTo(1536, 0);
 await page.evaluate(() => { game.m.clock = Math.max(game.m.clock, 445); });
 await page.waitForTimeout(1500);
@@ -108,7 +108,7 @@ if (await page.locator('.scene').count()) { problems.push('hair never got neat')
 await use('makeup');
 for (const x of [464, 1136]) await drag(Array.from({ length: 10 }, (_, i) => [x + (i % 2 ? 50 : -50), 540]), 4);
 await drag(Array.from({ length: 12 }, (_, i) => [794 + (i % 2 ? 80 : -80), 656]), 4); await shot('makeup'); await tap('next');
-const right = [[423, 310], [450, 285], [480, 270], [515, 268], [555, 272], [607, 294], [630, 279], [649, 266]].map(([x, y]) => [x * 2, (y - 70) * 2]);
+const right = [[423, 310], [450, 285], [480, 270], [515, 268], [555, 272], [607, 294], [640, 268], [669, 244]].map(([x, y]) => [x * 2, (y - 70) * 2]);
 await drag(right.map(([x, y], i) => [1600 - x + (i % 2 ? 8 : -8), y + (i % 3 - 1) * 9]), 2); if ((await state()).liner[0] !== 'clean') problems.push('a quick, slightly wobbly line was called uneven'); await page.waitForTimeout(150);
 await drag(right.map(([x, y], i) => [x, y + (i > 4 ? -80 : 0)]), 6); await page.waitForTimeout(150); await shot('liner');
 await tap('wipe'); await page.waitForTimeout(100);
@@ -117,7 +117,7 @@ for (const sign of [-1, 1]) await drag(right.map(([x, y]) => [sign < 0 ? 1600 - 
 await tap('done');
 await page.evaluate(() => { document.getElementById('note').hidden = false; }); await shot('buzz');
 await page.locator('#note').dispatchEvent('click'); await page.waitForTimeout(1900); await shot('phone'); await tap('done');
-await shot('sink-spot'); await walkTo(2215, 0); await use('shower'); await wash('shower'); await findKeys(); await shot('keys');
+await shot('sink-spot'); await walkTo(2215, 0); await use('shower'); await wash('shower'); await page.evaluate(() => { game.m.keysAt = 'fridge'; }); await findKeys(); await shot('keys');
 await walkTo(2157, 1); await page.waitForTimeout(400); await shot('door');
 console.log('leaving', JSON.stringify(await state()));
 await use('go'); await page.waitForTimeout(600); await shot('school');
@@ -129,7 +129,7 @@ await shot('night-empty'); for (const id of ['clothes', 'socks', 'phone', 'break
 await tap('sleep'); await page.waitForTimeout(200); await shot('alarm-far'); if (await page.locator('[data-do=snooze]').count()) problems.push('snooze is in reach'); await wakeUp(); await page.waitForTimeout(300); await shot('tuesday');
 await walkTo(712, 0); await use('clothes'); for (const slot of ['tee', 'shorts', 'sneakers']) await page.locator(`[data-do=take][data-id=${slot}]`).dispatchEvent('click'); await shot('clothes-sorted'); await tap('done');
 await walkTo(1536, 0); await use('socks'); await page.waitForTimeout(300); await shot('socks-sorted'); if (await page.locator('.sock').count() !== 18) problems.push('sorting the socks did not shrink the pile'); await tap('odd');
-await walkTo(470, 1); await use('breakfast'); await cook(); await walkTo(1500, 0); await page.evaluate(() => { game.m.clock = Math.max(game.m.clock, 445); }); await page.waitForTimeout(1500); await walkTo(1800, 0); await use('teeth');
+await walkTo(560, 1); await use('cook'); await page.waitForTimeout(300); if (await page.locator('.near').count()) problems.push('the toaster still looks like a task while it cooks'); await shot('toasting'); await page.evaluate(() => { game.m.clock += 7; }); await page.waitForTimeout(300); await walkTo(272, 1); await shot('toast-ready'); await use('eat'); if ((await state()).ate !== 'toast') problems.push('the toast did not work'); await walkTo(1500, 0); await page.evaluate(() => { game.m.clock = Math.max(game.m.clock, 445); }); await page.waitForTimeout(1500); await walkTo(1800, 0); await use('teeth');
 await drag([[520, 430], ...Array.from({ length: 50 }, (_, i) => [i % 2 ? 1090 : 510, 420 + (i % 5) * 12])], 9);
 await walkTo(1872, 1); await use('hook'); await walkTo(2157, 1); await use('go'); await page.waitForTimeout(300); await tap('skip'); await page.waitForTimeout(700); await shot('ending'); console.log('tuesday left at', (await state()).clock.toFixed(1));
 if (await page.locator('[data-do=redo], [data-do=again]').count()) problems.push('old buttons on the ending');
